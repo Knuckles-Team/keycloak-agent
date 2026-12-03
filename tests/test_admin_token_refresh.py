@@ -73,3 +73,13 @@ def test_no_provider_keeps_legacy_path():
     _, kwargs = api._session.request.call_args
     assert "Authorization" not in kwargs["headers"]
     api._session.request.assert_called_once()
+
+
+def test_request_bounds_the_upstream_call_with_a_timeout():
+    api = _base(_FakeProvider())
+    api._session.request.return_value = _resp(200)
+
+    api.request("GET", "/admin/realms")
+
+    _, kwargs = api._session.request.call_args
+    assert kwargs["timeout"] == 30
