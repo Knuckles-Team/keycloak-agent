@@ -267,6 +267,7 @@ class ApiClientBase:
                 params=params,
                 json=json_data,
                 data=req_data,
+                timeout=30,
             )
 
         response = _send(force_token=False)
