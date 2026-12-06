@@ -1,3 +1,4 @@
+from keycloak_agent.api._secrets import redact_client_secret, redact_representation
 from keycloak_agent.api.api_client_base import ApiClientBase
 from keycloak_agent.api.api_client_realms import _entitled
 
@@ -19,11 +20,15 @@ class Api(ApiClientBase):
         allowed = set(
             _entitled("keycloak-client", [client["id"] for client in clients])
         )
-        return [client for client in clients if client["id"] in allowed]
+        return redact_representation(
+            [client for client in clients if client["id"] in allowed]
+        )
 
     def get_client(self, realm: str, client_uuid: str) -> dict:
-        """Get client details."""
-        return self.request("GET", f"/admin/realms/{realm}/clients/{client_uuid}")
+        """Get client details. Secret-named fields are redacted by default."""
+        return redact_representation(
+            self.request("GET", f"/admin/realms/{realm}/clients/{client_uuid}")
+        )
 
     def create_client(
         self,
@@ -43,12 +48,21 @@ class Api(ApiClientBase):
             data = {"clientId": client_id, "enabled": True}
             if secret:
                 data["secret"] = secret
-        return self.request("POST", f"/admin/realms/{realm}/clients", data=data)
+        return redact_representation(
+            self.request("POST", f"/admin/realms/{realm}/clients", data=data)
+        )
 
     def get_client_secret(self, realm: str, client_uuid: str) -> dict:
-        """Get the client secret for a client UUID."""
-        return self.request(
-            "GET", f"/admin/realms/{realm}/clients/{client_uuid}/client-secret"
+        """Get the client secret for a client UUID.
+
+        The secret value is redacted by default: the reply carries the
+        secret under a secret-named field, which the shared SDK redaction
+        capability replaces with its marker.
+        """
+        return redact_client_secret(
+            self.request(
+                "GET", f"/admin/realms/{realm}/clients/{client_uuid}/client-secret"
+            )
         )
 
     def find_client_by_client_id(self, realm: str, client_id: str) -> dict | None:
@@ -57,19 +71,22 @@ class Api(ApiClientBase):
             "GET", f"/admin/realms/{realm}/clients", params={"clientId": client_id}
         )
         if isinstance(clients, list) and len(clients) > 0:
-            return clients[0]
+            return redact_representation(clients[0])
         return None
 
     def regenerate_client_secret(self, realm: str, client_uuid: str) -> dict:
         """Regenerate (rotate) a confidential client's secret by client UUID.
 
         POSTs to the client-secret endpoint, which makes Keycloak generate a new
-        secret and invalidate the old one; returns ``{"type","value"}`` with the
-        new value. Pair with the automated-credential-rotation skill (write the
-        returned value to OpenBao + propagate to consumers — never log it).
+        secret and invalidate the old one. The new secret value is redacted by
+        default in the returned representation, so it never reaches agent
+        context. Pair with the automated-credential-rotation skill (the
+        operator writes the secret to the vault — never log it).
         """
-        return self.request(
-            "POST", f"/admin/realms/{realm}/clients/{client_uuid}/client-secret"
+        return redact_client_secret(
+            self.request(
+                "POST", f"/admin/realms/{realm}/clients/{client_uuid}/client-secret"
+            )
         )
 
     def regenerate_client_secret_by_client_id(self, realm: str, client_id: str) -> dict:
@@ -77,7 +94,7 @@ class Api(ApiClientBase):
 
         Resolves clientId -> UUID, then regenerates. Returns the same shape as
         ``regenerate_client_secret`` plus the resolved ``client_uuid``; raises if
-        the client is not found.
+        the client is not found. The secret value is redacted by default.
         """
         found = self.find_client_by_client_id(realm, client_id)
         if not found:

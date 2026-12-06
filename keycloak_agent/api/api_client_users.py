@@ -1,3 +1,4 @@
+from keycloak_agent.api._secrets import redact_representation
 from keycloak_agent.api.api_client_base import ApiClientBase
 
 
@@ -5,11 +6,15 @@ class Api(ApiClientBase):
     def list_users(self, realm: str, search: str | None = None) -> list:
         """List users in a realm."""
         params = {"search": search} if search else None
-        return self.request("GET", f"/admin/realms/{realm}/users", params=params)
+        return redact_representation(
+            self.request("GET", f"/admin/realms/{realm}/users", params=params)
+        )
 
     def get_user(self, realm: str, user_id: str) -> dict:
         """Get user details."""
-        return self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
+        return redact_representation(
+            self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
+        )
 
     def create_user(
         self, realm: str, username: str, email: str | None = None, enabled: bool = True

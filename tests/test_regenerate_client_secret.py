@@ -5,6 +5,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
+from scion_sdk.mcp.secret_redaction import REDACTED
 
 from keycloak_agent.api.api_client_clients import Api
 
@@ -21,7 +22,7 @@ def test_regenerate_client_secret_posts_to_endpoint():
     api.request.assert_called_once_with(
         "POST", "/admin/realms/homelab/clients/uuid-1/client-secret"
     )
-    assert out["value"] == "new"
+    assert out["client_secret"] == REDACTED
 
 
 def test_regenerate_by_client_id_resolves_then_posts():
@@ -33,7 +34,7 @@ def test_regenerate_by_client_id_resolves_then_posts():
     api.request.assert_called_once_with(
         "POST", "/admin/realms/homelab/clients/uuid-9/client-secret"
     )
-    assert out["client_uuid"] == "uuid-9" and out["value"] == "rotated"
+    assert out["client_uuid"] == "uuid-9" and out["client_secret"] == REDACTED
 
 
 def test_regenerate_by_client_id_raises_when_not_found():
