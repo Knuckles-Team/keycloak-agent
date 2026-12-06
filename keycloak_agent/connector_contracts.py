@@ -222,9 +222,14 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "keycloak_reset_password",
-                params=("realm", "user_id", "password"),
+                params=("realm", "user_id", "password", "confirm"),
                 result=("result",),
-                refusals=(),
+                refusals=(
+                    Refusal(
+                        "confirmation_required",
+                        "the call omits confirm=true",
+                    ),
+                ),
             ),
             ToolStep(
                 "keycloak_agent_groups_list_groups",
