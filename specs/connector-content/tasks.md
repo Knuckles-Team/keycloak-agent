@@ -7,3 +7,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T001 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R001 Default content.
 - [x] T002 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002 Advertised actions are real.
 - [x] T003 [US2] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003 The pack extends only the core ontology.
+- [x] T004 [US3] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1 Secret-bearing tool outputs are redacted by default.
+- [x] T005 [US4] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2 Password reset requires explicit confirmation and keeps the password out of results, errors and logs.

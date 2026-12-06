@@ -38,6 +38,16 @@ No unknowns. Each row names the code it touches.
 
 The rows are delivered in place; the design is the caller chain below.
 
+For the secret-bearing rows R002.1 and R002.2:
+
+1. **Owner.** keycloak-agent owns the redaction of its tool results; the shared SDK owns the redaction capability and the serve middleware.
+2. **Cohesion.** The two redaction helpers live beside the API client modules that return remote replies; the refusal constant lives beside `reset_password`.
+3. **Dependency direction.** The connector modules import the SDK redaction capability; the SDK imports nothing from the connector. No cycle.
+4. **Interface depth.** Two module functions in keycloak_agent/api/_secrets.py, `redact_client_secret` and `redact_representation`; call sites: keycloak_agent/api/api_client_clients.py and keycloak_agent/api/api_client_users.py.
+5. **Special cases.** A missing or empty secret field passes through unchanged; redaction is then a no-op.
+6. **State.** None; the rows add no lifecycle.
+7. **Environment.** None; no deployment-varying value.
+
 ## Phase 2: Task approach
 
 `tasks.md` holds one task line per row, producer first.
@@ -54,6 +64,8 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 
 1. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R001`: the `keycloak-mcp` console script (pyproject.toml) loads the `scion_sdk.connector` entry point `keycloak_agent:connector` -> keycloak_agent/__init__.py::connector (a Connector with no content= argument) -> the SDK default content registration serves skill://, ontology:// and prompts.
 2. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003`: the ontology loader reads `keycloak_agent/ontology/` at server start; the engine imports the served pack and finds no redeclared core term.
+3. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1`: the `keycloak-mcp` console script (pyproject.toml) loads the entry point -> the SDK registers the client operation tools of keycloak_agent/api/api_client_clients.py::Api -> keycloak_agent/api/_secrets.py -> the shared SDK redaction capability.
+4. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2`: the same entry point registers the operation tool `keycloak_reset_password` from keycloak_agent/api/api_client_users.py::Api.reset_password -> the confirmation refusal or the admin PUT.
 
 ## Cross-repo seams
 
