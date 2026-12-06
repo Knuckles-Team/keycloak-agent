@@ -16,6 +16,7 @@ import pytest
 from scion_sdk.mcp.secret_redaction import REDACTED
 
 from keycloak_agent.api.api_client_clients import Api as ClientsApi
+from keycloak_agent.api.api_client_users import Api as UsersApi
 
 
 def _credential_shaped() -> str:
@@ -77,3 +78,51 @@ def test_client_representation_masks_secret_shaped_fields():
     assert out["secret"] == REDACTED
     assert out["clientSecret"] == REDACTED
     assert out["clientId"] == "svc"
+
+
+def _users_api() -> UsersApi:
+    """Build a users Api without running ApiClientBase.__init__ (no network)."""
+    return object.__new__(UsersApi)
+
+
+@pytest.mark.spec("CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2")
+def test_reset_password_without_confirmation_refuses():
+    credential = _credential_shaped()
+    api = _users_api()
+    api.request = MagicMock()
+    out = api.reset_password("homelab", "user-1", credential)
+    api.request.assert_not_called()
+    assert out["error"] == "confirmation_required"
+    assert credential not in json.dumps(out)
+
+
+@pytest.mark.spec("CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2")
+def test_reset_password_with_confirmation_resets():
+    credential = _credential_shaped()
+    api = _users_api()
+    api.request = MagicMock(return_value={"status": "success"})
+    out = api.reset_password("homelab", "user-1", credential, confirm=True)
+    api.request.assert_called_once_with(
+        "PUT",
+        "/admin/realms/homelab/users/user-1/reset-password",
+        data={"type": "password", "value": credential, "temporary": False},
+    )
+    assert credential not in json.dumps(out)
+
+
+@pytest.mark.spec("CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2")
+def test_reset_password_error_path_carries_no_password_material():
+    credential = _credential_shaped()
+    api = _users_api()
+    api.base_url = "https://id.example"
+    api._token_provider = None
+    response = MagicMock()
+    response.status_code = 400
+    response.text = ""
+    api._session = MagicMock()
+    api._session.request.return_value = response
+    with pytest.raises(Exception) as excinfo:
+        api.reset_password("homelab", "user-1", credential, confirm=True)
+    message = str(excinfo.value)
+    assert credential not in message
+    assert "400" in message
