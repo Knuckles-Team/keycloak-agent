@@ -9,3 +9,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T003 [US2] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003 The pack extends only the core ontology.
 - [x] T004 [US3] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1 Secret-bearing tool outputs are redacted by default.
 - [x] T005 [US4] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2 Password reset requires explicit confirmation and keeps the password out of results, errors and logs.
+- [ ] T006 CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R004 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
