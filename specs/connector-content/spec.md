@@ -83,3 +83,28 @@ The fleet operator must agree explicitly before a user password is reset. It is 
 | FR-002 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003` | plan.md Production caller chain | T-003 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
 | FR-003 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2` | plan.md Production caller chain | T-005 | tests/test_secret_bearing_redaction.py::test_reset_password_without_confirmation_refuses |
+
+## Cross-connector use cases
+
+Keycloak clients, identity providers and users join the records other fleet connectors serve through the shared application key of the workload-identity link and the shared person key of the identity-alias link. Each competency question joins them with the classes of at least two other fleet connectors.
+
+### CQ-1 Which deployments and stacks run an application that a Keycloak client protects?
+
+- Join keys: app:{client} from the Keycloak client id, lower-case (contract workload-identity-link); the container-manager-mcp Deployment and Ingress and the portainer-agent Stack carry the same key in their application label
+- OWL: Client hasLinkKey LinkKey; Deployment protectedByApp LinkKey; Stack protectedByApp LinkKey; the derived property protectedByApp joins every workload to the clients that share the key node
+- SHACL: every client record carries at most one hasLinkKey whose key starts with app: and is lower-case
+- UQL: SELECT ?w ?c WHERE { ?w core:protectedByApp ?c . ?c a :Client }
+
+### CQ-2 Which applications are protected by both a Keycloak client and an Okta application, and by which workloads?
+
+- Join keys: app:{client} from the Keycloak client id and the identity provider client id, and from the okta-agent application id (contract workload-identity-link)
+- OWL: Client hasLinkKey LinkKey; IdentityProvider hasLinkKey LinkKey; IdentityApp hasLinkKey LinkKey; Deployment protectedByApp LinkKey; protectedByApp is derived over the shared key node
+- SHACL: two records with the same key node name the same lower-case application id
+- UQL: SELECT ?c ?a ?w WHERE { ?c a :Client ; core:protectedByApp ?a . ?a a :IdentityApp . ?w core:protectedByApp ?c }
+
+### CQ-3 Which Keycloak users are the same person as a Microsoft user or a GitHub author?
+
+- Join keys: person:{digest} from the lower-cased, trimmed user email, keyed with the tenant pseudonymization key (contract identity-alias-links); microsoft-agent users and github-agent persons carry the same key from their mail address
+- OWL: User hasLinkKey LinkKey; Person hasLinkKey LinkKey; aliasOf entails owl:sameAs over the shared key node
+- SHACL: a user with no email address carries no hasLinkKey, and no key holds the address itself
+- UQL: SELECT ?u ?o WHERE { ?u a :User ; core:aliasOf ?o . ?o a :Person }

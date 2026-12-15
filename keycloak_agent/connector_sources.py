@@ -23,6 +23,78 @@ SOURCES = (
         text_field="realm",
         title_field="displayName",
     ),
+    source_meta(
+        tool="keycloak_list_clients",
+        source_id="keycloak-clients",
+        record_type="Client",
+        id_field="id",
+        cursor_field="",
+        for_each={"source": "keycloak-realms", "argument": "realm", "field": "realm"},
+        edges=[
+            {
+                "relationship": "hasLinkKey",
+                "target_field": "clientId",
+                "contract": "workload-identity-link",
+                "role": "anchor",
+            }
+        ],
+        preset={
+            "doc_type": "keycloak_client",
+            "params_style": "args",
+        },
+        records_path="",
+        server="keycloak-mcp",
+        text_field="clientId",
+        title_field="name",
+    ),
+    source_meta(
+        tool="keycloak_agent_idps_list_identity_provider_instances",
+        source_id="keycloak-identity-providers",
+        record_type="IdentityProvider",
+        id_field="internalId",
+        cursor_field="",
+        for_each={"source": "keycloak-realms", "argument": "realm", "field": "realm"},
+        edges=[
+            {
+                "relationship": "hasLinkKey",
+                "target_field": "config.clientId",
+                "contract": "workload-identity-link",
+                "role": "anchor",
+            }
+        ],
+        preset={
+            "doc_type": "keycloak_identity_provider",
+            "params_style": "args",
+        },
+        records_path="",
+        server="keycloak-mcp",
+        text_field="providerId",
+        title_field="alias",
+    ),
+    source_meta(
+        tool="keycloak_list_users",
+        source_id="keycloak-users",
+        record_type="User",
+        id_field="id",
+        cursor_field="",
+        for_each={"source": "keycloak-realms", "argument": "realm", "field": "realm"},
+        edges=[
+            {
+                "relationship": "hasLinkKey",
+                "target_field": "email",
+                "contract": "identity-alias-links",
+                "role": "peer",
+            }
+        ],
+        preset={
+            "doc_type": "keycloak_user",
+            "params_style": "args",
+        },
+        records_path="",
+        server="keycloak-mcp",
+        text_field="email",
+        title_field="username",
+    ),
 )
 
 SCHEMA_VERSION = 2
