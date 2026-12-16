@@ -108,3 +108,5 @@ Keycloak clients, identity providers and users join the records other fleet conn
 - OWL: User hasLinkKey LinkKey; Person hasLinkKey LinkKey; aliasOf entails owl:sameAs over the shared key node
 - SHACL: a user with no email address carries no hasLinkKey, and no key holds the address itself
 - UQL: SELECT ?u ?o WHERE { ?u a :User ; core:aliasOf ?o . ?o a :Person }
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R008; it resolves against pipelines' main when its hosting PR merges).
