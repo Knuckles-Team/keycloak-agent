@@ -112,6 +112,10 @@ curl -s http://localhost:8000/health        # {"status":"OK"}
 | `KEYCLOAK_AGENT_USERNAME` | Required for password authentication | Admin account username |
 | `KEYCLOAK_AGENT_PASSWORD` | Required for password authentication | Admin account password |
 | `KEYCLOAK_REALM` | `master` | Realm name |
+| `KEYCLOAK_TOKEN` | _(unset)_ | Static admin bearer token, as an alternative to the credentials above |
+| `KEYCLOAK_CLIENT_ID` | _(unset)_ | Service-account client; with `KEYCLOAK_CLIENT_SECRET` the bearer is minted from the realm token endpoint and refreshed automatically (client credentials instead of password authentication) |
+| `KEYCLOAK_CLIENT_SECRET` | _(unset)_ | Secret of the service-account client |
+| `KEYCLOAK_CLIENT_AUDIENCE` | `KEYCLOAK_CLIENT_ID` | Audience the minted bearer is scoped to |
 
 Plus `HOST` / `PORT` / `TRANSPORT` for HTTP transports. The full set is documented
 in [`.env.example`](https://github.com/Knuckles-Team/keycloak-agent/blob/main/.env.example);
