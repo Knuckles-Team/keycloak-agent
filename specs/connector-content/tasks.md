@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T011 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R009 Keycloak realm administrator agent.
 - [ ] T012 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R010 Keycloak SSO integrator agent.
 - [ ] T013 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R011 The connector declares what it provides to the core.
+- [ ] T014 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R012 Every hand-written tool states its effect: read, write or destructive.
