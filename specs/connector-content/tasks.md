@@ -12,3 +12,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T006 CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R004 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [ ] T007 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R005 Anchor the workload-identity link on the client and identity-provider records.
 - [ ] T008 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006 Declare the user record a peer of the identity-alias link.
+- [ ] T009 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R007 Keycloak identity administrator agent.
+- [ ] T010 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R008 Keycloak operator agent.
+- [ ] T011 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R009 Keycloak realm administrator agent.
+- [ ] T012 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R010 Keycloak SSO integrator agent.

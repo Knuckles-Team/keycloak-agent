@@ -62,6 +62,10 @@ The fleet operator must agree explicitly before a user password is reset. It is 
 - **FR-002**: The pack extends only the core ontology. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003`.
 - **FR-003**: Secret-bearing tool outputs are redacted by default. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1`.
 - **FR-004**: Password reset requires explicit confirmation. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2`.
+- **FR-005**: Keycloak identity administrator agent. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R007`.
+- **FR-006**: Keycloak operator agent. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R008`.
+- **FR-007**: Keycloak realm administrator agent. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R009`.
+- **FR-008**: Keycloak SSO integrator agent. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R010`.
 
 ## Success Criteria
 
@@ -69,6 +73,10 @@ The fleet operator must agree explicitly before a user password is reset. It is 
 - **SC-002**: The served Turtle declares none of the listed core terms. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003`.
 - **SC-003**: The client-secret value never appears in a tool result, error or log; every secret-bearing field holds the shared SDK redaction marker. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1`.
 - **SC-004**: `keycloak_reset_password` without `confirm=true` returns `confirmation_required` and makes no admin call. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2`.
+- **SC-005**: The prompt `keycloak-mcp-identity-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R007`.
+- **SC-006**: The prompt `keycloak-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R008`.
+- **SC-007**: The prompt `keycloak-mcp-realm-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R009`.
+- **SC-008**: The prompt `keycloak-mcp-sso-integrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R010`.
 
 ## Assumptions
 
@@ -83,6 +91,10 @@ The fleet operator must agree explicitly before a user password is reset. It is 
 | FR-002 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003` | plan.md Production caller chain | T-003 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
 | FR-003 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2` | plan.md Production caller chain | T-005 | tests/test_secret_bearing_redaction.py::test_reset_password_without_confirmation_refuses |
+| FR-005 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R007` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
+| FR-007 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R009` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
+| FR-008 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R010` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
 
 ## Cross-connector use cases
 

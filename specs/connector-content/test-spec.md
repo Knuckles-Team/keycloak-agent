@@ -9,6 +9,10 @@ Governing spec: [spec.md](spec.md).
 | T-003 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003` | `tests/test_ontology_extends_core.py::test_pack_declares_no_core_term` | The served Turtle declares none of the listed core terms. |
 | T-004 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1` | `tests/test_secret_bearing_redaction.py` | The client-secret outputs and the client representations are redacted by default; the secret field holds the shared SDK redaction marker. |
 | T-005 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2` | `tests/test_secret_bearing_redaction.py` | The reset refuses without `confirm=true` and makes no admin call; no error carries password material. |
+| T-006 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R007` | `tests/test_agent_rows.py` | The prompt `keycloak-mcp-identity-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-007 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `keycloak-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-008 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `keycloak-mcp-realm-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-009 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `keycloak-mcp-sso-integrator` has exactly one row and the row names only tools the prompt holds. |
 
 ## Row test entries
 

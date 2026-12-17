@@ -66,6 +66,10 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 2. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003`: the ontology loader reads `keycloak_agent/ontology/` at server start; the engine imports the served pack and finds no redeclared core term.
 3. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1`: the `keycloak-mcp` console script (pyproject.toml) loads the entry point -> the SDK registers the client operation tools of keycloak_agent/api/api_client_clients.py::Api -> keycloak_agent/api/_secrets.py -> the shared SDK redaction capability.
 4. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2`: the same entry point registers the operation tool `keycloak_reset_password` from keycloak_agent/api/api_client_users.py::Api.reset_password -> the confirmation refusal or the admin PUT.
+5. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R007`: MCP `prompts/list` -> `keycloak_agent/prompts/keycloak-mcp-identity-administrator.json` served by the SDK from the package.
+6. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `keycloak_agent/prompts/keycloak-mcp-operator.json` served by the SDK from the package.
+7. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R009`: MCP `prompts/list` -> `keycloak_agent/prompts/keycloak-mcp-realm-administrator.json` served by the SDK from the package.
+8. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R010`: MCP `prompts/list` -> `keycloak_agent/prompts/keycloak-mcp-sso-integrator.json` served by the SDK from the package.
 
 ## Cross-repo seams
 
