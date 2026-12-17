@@ -1,425 +1,92 @@
-# Keycloak Agent
-## MCP | Agent
+# Keycloak
 
-![PyPI - Version](https://img.shields.io/pypi/v/keycloak-agent)
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-![PyPI - Downloads](https://img.shields.io/pypi/dd/keycloak-agent)
-![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/keycloak-agent)
-![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/keycloak-agent)
-![GitHub contributors](https://img.shields.io/github/contributors/Knuckles-Team/keycloak-agent)
-![PyPI - License](https://img.shields.io/pypi/l/keycloak-agent)
-![GitHub](https://img.shields.io/github/license/Knuckles-Team/keycloak-agent)
-![GitHub last commit (by committer)](https://img.shields.io/github/last-commit/Knuckles-Team/keycloak-agent)
-![GitHub pull requests](https://img.shields.io/github/issues-pr/Knuckles-Team/keycloak-agent)
-![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/Knuckles-Team/keycloak-agent)
-![GitHub issues](https://img.shields.io/github/issues/Knuckles-Team/keycloak-agent)
-![GitHub top language](https://img.shields.io/github/languages/top/Knuckles-Team/keycloak-agent)
-![GitHub language count](https://img.shields.io/github/languages/count/Knuckles-Team/keycloak-agent)
-![GitHub repo size](https://img.shields.io/github/repo-size/Knuckles-Team/keycloak-agent)
-![GitHub repo file count (file type)](https://img.shields.io/github/directory-file-count/Knuckles-Team/keycloak-agent)
-![PyPI - Wheel](https://img.shields.io/pypi/wheel/keycloak-agent)
-![PyPI - Implementation](https://img.shields.io/pypi/implementation/keycloak-agent)
+[Pages](https://knuckles-team.github.io/keycloak-agent/) | [Canopy](https://knuckles-team.github.io/architecture/#repo=keycloak-agent) | [Organization](https://knuckles-team.github.io/)
 
-> **Documentation** — Installation, deployment, and usage across the API, CLI, MCP,
-> and A2A agent interfaces are maintained in the
-> [official documentation](https://knuckles-team.github.io/keycloak-agent/).
+[![PyPI](https://img.shields.io/pypi/v/keycloak-agent)](https://pypi.org/project/keycloak-agent/) [![License](https://img.shields.io/pypi/l/keycloak-agent)](LICENSE) [![CI](https://github.com/Knuckles-Team/keycloak-agent/actions/workflows/connector.yml/badge.svg)](https://github.com/Knuckles-Team/keycloak-agent/actions/workflows/connector.yml)
 
----
+Manage a Keycloak server: realms, users, clients, groups, roles, identity providers and sign-in flows, with destructive calls refused until you confirm them.
 
-## Overview
+## What you can ask
 
-Keycloak Identity and Access Management **MCP Server + Agent** for the scion-sdk ecosystem. Built with the standardized dynamic-facade architecture, custom API routing, and FastMCP tool registration.
+- Which realms can I see, and how many users does the staging realm have?
+- Create a client called reporting-app in the staging realm and give me its secret.
+- Reset the password of user jsmith in the staging realm.
 
-Keycloak MCP provides a high-performance, model-optimized interface to Keycloak capabilities. It isolates the model from underlying API transport complexity, ensuring safe, idempotent, and highly traceable system interactions.
-
----
-
-## Key Features
-
-- **Dynamic Facade Orchestration**: Integrates multi-inheritance clients cleanly under a single facade.
-- **Battle-Tested Resilience**: Out-of-the-box credential authentication, connection polling, and request retry strategies.
-- **FastMCP Declarative Tools**: Fast, native schema registration with full inline validation.
-- **Complete Test Intent Diversity**: Deep, automated unit, integration, and mock tests ensuring high code coverage.
-
----
-
-## MCP
-
-### Dynamic Tool Selection & Visibility
-
-This MCP server supports dynamic toolset selection and visibility filtering at runtime. This allows the operator to restrict the set of exposed tools to prevent blowing up the LLM's context window.
-
-The operator can configure tool filtering via multiple input channels:
-
-- **CLI Arguments:** Pass `--tools` or `--toolsets` (or their disabled counterparts `--disabled-tools` and `--disabled-toolsets`) during startup.
-- **Environment Variables:** Define standard environment variables:
-  - `MCP_ENABLED_TOOLS` / `MCP_DISABLED_TOOLS`
-  - `MCP_ENABLED_TAGS` / `MCP_DISABLED_TAGS`
-- **HTTP SSE Request Headers:** Pass custom headers during transport initialization:
-  - `x-mcp-enabled-tools` / `x-mcp-disabled-tools`
-  - `x-mcp-enabled-tags` / `x-mcp-disabled-tags`
-- **HTTP SSE Request Query Parameters:** Append query parameters directly to the operator's transport connection URL:
-  - `?tools=tool1,tool2`
-  - `?tags=tag1`
-
-When query strings or parameters are provided, an LLM-free **Knowledge Graph resolution layer** (using `DynamicToolOrchestrator`) matches query intents against known tool tags, names, or descriptions, with safe fallback and automated 24-hour background cache refreshing.
-
-### Available MCP Tools
-
-<!-- MCP-TOOLS-TABLE:START -->
-
-#### Typed tools (one per operation)
-
-| MCP Tool family | Description |
-|-----------------|-------------|
-| `keycloak_list_realms`, `keycloak_get_realm`, `keycloak_create_realm`, `keycloak_delete_realm` | Realms. |
-| `keycloak_list_users`, `keycloak_get_user`, `keycloak_create_user`, `keycloak_reset_password`, `keycloak_delete_user` | Users. |
-| `keycloak_list_clients`, `keycloak_get_client`, `keycloak_find_client_by_client_id`, `keycloak_create_client`, `keycloak_get_client_secret`, `keycloak_regenerate_client_secret`, `keycloak_regenerate_client_secret_by_client_id`, `keycloak_delete_client` | OIDC clients. |
-| `keycloak_agent_groups_*`, `keycloak_agent_roles_*`, `keycloak_agent_organizations_*` | Groups, roles and organizations. |
-| `keycloak_agent_idps_*`, `keycloak_agent_authentication_*`, `keycloak_agent_components_*`, `keycloak_agent_attack_detection_*` | Identity providers, authentication flows, components, brute-force protection. |
-| `keycloak_agent_info_list_methods`, `_search_methods`, `_method_details` | Admin API catalog. |
-| `keycloak_ingest_realms`, `_users`, `_clients`, `_groups` | Mirror records into the knowledge graph. |
-
-Destructive tools take `confirm=true`.
-<!-- MCP-TOOLS-TABLE:END -->
-
----
-
-## Environment Variables
-
-<!-- ENV-VARS-TABLE:START -->
-
-#### Package environment variables
-
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `KEYCLOAK_URL` | — | Keycloak base Admin URL (required) |
-| `KEYCLOAK_REALM` | `master` | Keycloak realm name |
-| `TLS_PROFILE` | `private-pki` | TLS verification is mandatory. Select a named runtime profile from AgentConfig. |
-| `TLS_PROFILES_REF` | `secret://runtime/tls-profiles` |  |
-| `KEYCLOAK_AGENT_USERNAME` | — | Admin account username |
-| `KEYCLOAK_AGENT_PASSWORD` | secret-injected | Admin account password |
-| `KEYCLOAK_TOKEN` | secret-injected | Static bearer token |
-| `KEYCLOAK_CLIENT_ID` | — | A service-account client whose bearer is minted from Keycloak's token endpoint and auto-refreshed. Set both to use client-credentials instead of basic auth. |
-| `KEYCLOAK_CLIENT_SECRET` | secret-injected |  |
-| `KEYCLOAK_CLIENT_AUDIENCE` | — | Token audience the minted bearer is scoped to. Defaults to KEYCLOAK_CLIENT_ID (self-audience) when unset. |
-| `ATTACK_DETECTIONTOOL` | `True` | These names match the authoritative "Toggle Env Var" column in the README MCP tools table (condensed action-routed surface). |
-| `AUTHENTICATIONTOOL` | `True` |  |
-| `CLIENTSTOOL` | `True` |  |
-| `COMPONENTSTOOL` | `True` |  |
-| `GROUPSTOOL` | `True` |  |
-| `IDPSTOOL` | `True` |  |
-| `INFOTOOL` | `True` |  |
-| `INGESTTOOL` | `True` |  |
-| `ORGANIZATIONSTOOL` | `True` |  |
-| `REALMSTOOL` | `True` |  |
-| `ROLESTOOL` | `True` |  |
-| `USERSTOOL` | `True` |  |
-| `KEYCLOAK_AGENT_TLS_PROFILE` | — |  |
-| `KEYCLOAK_AGENT_TLS_PROFILE_REF` | — |  |
-
-#### Inherited scion-sdk variables (apply to every connector)
-
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `TRANSPORT` | `stdio` | MCP transport: `stdio` \| `streamable-http` \| `sse` |
-| `HOST` | `127.0.0.1` | Loopback bind host (set an authenticated ingress explicitly) |
-| `PORT` | `8000` | Bind port (HTTP transports) |
-| `MCP_ENABLED_TOOLS` | — | Comma-separated tool allow-list |
-| `MCP_DISABLED_TOOLS` | — | Comma-separated tool deny-list |
-| `MCP_ENABLED_TAGS` | — | Comma-separated tag allow-list |
-| `MCP_DISABLED_TAGS` | — | Comma-separated tag deny-list |
-| `EUNOMIA_TYPE` | `none` | Authorization mode: `none` \| `embedded` \| `remote` |
-| `EUNOMIA_POLICY_FILE` | `mcp_policies.json` | Embedded Eunomia policy file |
-| `EUNOMIA_REMOTE_URL` | — | Remote Eunomia authorization server URL |
-| `ENABLE_OTEL` | `False` | Enable OpenTelemetry export |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | — | OTLP collector endpoint |
-| `MCP_CLIENT_AUTH` | — | Outbound MCP child auth: `oidc-client-credentials` \| `basic` \| `none` |
-| `OIDC_CLIENT_ID` | — | OIDC client id (service-account auth) |
-| `OIDC_CLIENT_SECRET_REF` | `secret://identity/oidc-client-secret` | Runtime secret reference for the OIDC service account |
-| `MCP_BASIC_AUTH_USERNAME` | — | HTTP Basic username (`MCP_CLIENT_AUTH=basic`) |
-| `MCP_BASIC_AUTH_PASSWORD_REF` | `secret://identity/mcp-basic-password` | Runtime secret reference for HTTP Basic auth (`MCP_CLIENT_AUTH=basic`) |
-| `DEBUG` | `False` | Verbose logging |
-| `PYTHONUNBUFFERED` | `1` | Unbuffered stdout (recommended in containers) |
-| `MCP_URL` | `http://localhost:8000/mcp` | URL of the MCP server the agent connects to |
-| `PROVIDER` | — | Operator-configured LLM provider for the agent |
-| `MODEL_ID` | — | Operator-configured model id for the agent |
-| `ENABLE_WEB_UI` | `True` | Serve the AG-UI web interface |
-
-_24 package + 23 inherited variable(s). Auto-generated from `.env.example` + the shared scion-sdk set — do not edit._
-<!-- ENV-VARS-TABLE:END -->
-
----
-
-## Installation
-
-Pick the extra that matches what the operator want to run:
-
-| Extra | Installs | Use when |
-|-------|----------|----------|
-| `keycloak-agent[mcp]` | Connector-focused MCP server (`scion-sdk` — FastMCP/FastAPI + `medulla[full]`) | The operator only run the **MCP server** (smallest install / image) |
-| `keycloak-agent[all]` | Everything (`mcp` + `agent` + `logfire`) | Development / both surfaces |
+## Use it through Arbora
 
 ```bash
-# Connector-focused MCP server (includes the shared graph engine)
-uv pip install "keycloak-agent[mcp]"
-
-# Agent runtime (adds model orchestration to the shared graph engine)
-
-# Everything (development)
-uv pip install "keycloak-agent[all]"      # or: python -m pip install "keycloak-agent[all]"
+arbora plugin install --harness <harness>
 ```
 
-### Container images (`:mcp`)
+`<harness>` is one of `claude-code`, `opencode`, `codex`, `grok`. Then ask your harness to find the tools: `find(intent="Keycloak tools")`. Arbora serves this connector as the fleet server `keycloak-agent`.
 
-One multi-stage `docker/Dockerfile` builds the MCP-only image (`--target mcp`):
+If `find` does not list the tools, the connector is not enabled in your Arbora yet. Ask the operator of your Arbora to enable `keycloak-agent`, or start it yourself as below.
 
-| Image tag | Build target | Contents | Entrypoint |
-|-----------|--------------|----------|------------|
+Without Arbora, install the package and start the server yourself:
 
 ```bash
+pip install keycloak-agent
+KEYCLOAK_URL=https://keycloak.example.com KEYCLOAK_CLIENT_ID=admin-connector KEYCLOAK_CLIENT_SECRET=your-client-secret keycloak-agent --transport stdio
 ```
 
-### Knowledge-graph database (`medulla`)
+## Example
 
-Scion SDK core dependency (`medulla[full]`). The `[mcp]` extra keeps
-deployments can use the bundled engine. For production or shared state, run
-**medulla as a dedicated database service** and configure the runtime to use it.
-Deployment recipes (single-node + Raft HA), connection configuration, and architecture
-diagrams are documented in the
-[medulla deployment guide](https://knuckles-team.github.io/medulla/deployment/).
-
----
-
-## Usage
-
-The operator can start the FastMCP server in stdio mode via Python module execution:
+Returns the realms you are allowed to see; nothing is changed.
 
 ```python
-import asyncio
-from keycloak_agent.mcp_server import get_mcp_instance
-
-
-async def main():
-    mcp = get_mcp_instance()
-    # Execute stdio loop or launch server
-    print("MCP Server ready.")
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+act(
+    op="fleet.call",
+    params={
+        "server": "keycloak-agent",
+        "tool": "keycloak_list_realms",
+        "arguments": {},
+    },
+)
 ```
 
-For direct shell start, ran:
+## Tools by purpose
+
+52 tools; 26 only read and change nothing. The last column names every tool that changes or removes data.
+
+| Purpose | What you can do | Tools that change or remove data |
+|---|---|---|
+| Realms | List, read, create and delete realms. | `keycloak_create_realm`, `keycloak_delete_realm` |
+| Users | List, read, create and delete users, reset a password and see the groups of a user. | `keycloak_create_user`, `keycloak_delete_user`, `keycloak_reset_password` |
+| Clients | List, find, read, create and delete the clients of a realm. | `keycloak_create_client`, `keycloak_delete_client` |
+| Client secrets | Read a client secret or rotate it. | `keycloak_regenerate_client_secret`, `keycloak_regenerate_client_secret_by_client_id` |
+| Groups | List, read, create and delete groups. | `keycloak_agent_groups_create_groups`, `keycloak_agent_groups_delete_groups_by_group_id` |
+| Roles | List, read, create and delete realm and client roles. | `keycloak_agent_roles_create_roles`, `keycloak_agent_roles_delete_roles_by_role_name` |
+| Identity providers | List, read, create and delete the identity providers users can sign in with. | `keycloak_agent_idps_create_identity_provider_instances`, `keycloak_agent_idps_delete_identity_provider_instances_by_alias` |
+| Authentication flows | List, read, create and delete sign-in flows and list the authenticator providers. | `keycloak_agent_authentication_create_authentication_flows`, `keycloak_agent_authentication_delete_authentication_flows_by_id` |
+| Organizations | List, read, create and delete organizations. | `keycloak_agent_organizations_create_organizations`, `keycloak_agent_organizations_delete_organizations_by_org_id` |
+| Components | List, read, create and delete realm components such as key providers and user storage. | `keycloak_agent_components_create_components`, `keycloak_agent_components_delete_components_by_id` |
+| Brute-force protection | Clear the login failures of all users, which releases users that were temporarily locked. | `keycloak_agent_attack_detection_delete_attack_detection_brute_force_users` |
+| Admin API reference | List and search the Keycloak admin calls this connector can make and read the details of one. | none |
+| Knowledge graph | Load realms, users, clients and groups into the knowledge graph as typed nodes. | `keycloak_ingest_clients`, `keycloak_ingest_groups`, `keycloak_ingest_realms`, `keycloak_ingest_users` |
+
+## Settings
+
+| Setting | Required | What it does |
+|---|---|---|
+| `KEYCLOAK_URL` | yes | The address of your Keycloak server. |
+| `KEYCLOAK_CLIENT_ID` | yes | The service-account client the connector signs in as. |
+| `KEYCLOAK_CLIENT_SECRET` | yes | The secret of that client. |
+| `KEYCLOAK_REALM` | no | The realm the connector signs in to; defaults to master. |
+| `KEYCLOAK_TOKEN` | no | A ready-made admin token, instead of a client id and secret. |
+| `KEYCLOAK_AGENT_USERNAME` | no | Admin user name, to sign in with a user instead of a client. |
+| `KEYCLOAK_AGENT_PASSWORD` | no | Password of that admin user. |
+
+Transport, port, TLS profile and telemetry settings that every connector shares come from the SDK (`SCION_*` and `MCP_*`; see the scion-sdk documentation). Secrets are never written to logs.
+
+## Development
 
 ```bash
-python -m keycloak_agent.mcp_server
+scripts/bootstrap.sh
+uv run pytest
 ```
 
----
-
-### MCP Configuration Examples
-
-<!-- MCP-CONFIG-EXAMPLES:START -->
-
-> **Install the connector-focused `[mcp]` extra.** Examples use `keycloak-agent[mcp]` to add
-> FastMCP / FastAPI through `scion-sdk`; the required Scion SDK core
-> still carries `medulla[full]`. The `[agent-runtime]` extra additionally
-> enables model orchestration.
-
-#### stdio Transport (local IDEs — Cursor, Claude Desktop, VS Code)
-
-```json
-{
-  "mcpServers": {
-    "keycloak-mcp": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "keycloak-agent[mcp]",
-        "keycloak-mcp"
-      ],
-      "env": {
-        "ATTACK_DETECTIONTOOL": "True",
-        "AUTHENTICATIONTOOL": "True",
-        "CLIENTSTOOL": "True",
-        "COMPONENTSTOOL": "True",
-        "GROUPSTOOL": "True",
-        "IDPSTOOL": "True",
-        "INFOTOOL": "True",
-        "INGESTTOOL": "True",
-        "KEYCLOAK_REALM": "master",
-        "ORGANIZATIONSTOOL": "True",
-        "REALMSTOOL": "True",
-        "ROLESTOOL": "True",
-        "USERSTOOL": "True"
-      }
-    }
-  }
-}
-```
-
-Runtime references require an alias-aware launcher such as Arbora. Other
-launchers must omit those entries and inject the resolved values through their
-own runtime secret boundary.
-
-#### Streamable-HTTP Transport (networked / production)
-
-```json
-{
-  "mcpServers": {
-    "keycloak-mcp": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "keycloak-agent[mcp]",
-        "keycloak-mcp",
-        "--transport",
-        "streamable-http",
-        "--port",
-        "8000"
-      ],
-      "env": {
-        "TRANSPORT": "streamable-http",
-        "HOST": "127.0.0.1",
-        "PORT": "8000",
-        "ATTACK_DETECTIONTOOL": "True",
-        "AUTHENTICATIONTOOL": "True",
-        "CLIENTSTOOL": "True",
-        "COMPONENTSTOOL": "True",
-        "GROUPSTOOL": "True",
-        "IDPSTOOL": "True",
-        "INFOTOOL": "True",
-        "INGESTTOOL": "True",
-        "KEYCLOAK_REALM": "master",
-        "ORGANIZATIONSTOOL": "True",
-        "REALMSTOOL": "True",
-        "ROLESTOOL": "True",
-        "USERSTOOL": "True"
-      }
-    }
-  }
-}
-```
-
-Alternatively, connect to a pre-deployed Streamable-HTTP instance by `url`:
-
-```json
-{
-  "mcpServers": {
-    "keycloak-mcp": {
-      "url": "http://localhost:8000/keycloak-mcp/mcp"
-    }
-  }
-}
-```
-
-Run a reviewed container image as a least-privilege stdio child (no
-listener or published port):
-
-```bash
-docker run -i --rm \
-  --read-only \
-  --cap-drop=ALL \
-  --security-opt=no-new-privileges \
-  --pids-limit=256 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
-  -e TRANSPORT=stdio \
-  -e ATTACK_DETECTIONTOOL=True \
-  -e AUTHENTICATIONTOOL=True \
-  -e CLIENTSTOOL=True \
-  -e COMPONENTSTOOL=True \
-  -e GROUPSTOOL=True \
-  -e IDPSTOOL=True \
-  -e INFOTOOL=True \
-  -e INGESTTOOL=True \
-  -e KEYCLOAK_REALM=master \
-  -e ORGANIZATIONSTOOL=True \
-  -e REALMSTOOL=True \
-  -e ROLESTOOL=True \
-  -e USERSTOOL=True \
-  registry.example.invalid/keycloak-agent@sha256:<digest> keycloak-mcp
-```
-
-For containerized network HTTP, supply an authenticated TLS ingress (or
-direct server TLS), exact `MCP_ALLOWED_HOSTS`, and an exact trusted-proxy
-CIDR policy through the operator-owned deployment profile. The generator
-does not emit an unauthenticated non-loopback listener.
-
-_Auto-generated from the code-read env surface (package vars) — do not edit._
-<!-- MCP-CONFIG-EXAMPLES:END -->
-
-<!-- BEGIN GENERATED: additional-deployment-options -->
-### Additional Deployment Options
-
-`keycloak-agent` can run as a local stdio process or container, or behind a remote
-network boundary. The
-[Deployment guide](https://knuckles-team.github.io/keycloak-agent/deployment/) carries
-the detailed transport contract.
-
-- **Local container** — launch a reviewed immutable image as a least-privilege
-  stdio child with no listener or published port.
-- **Remote URL** — connect through an operator-supplied authenticated HTTPS
-  ingress. Keep its URL, outbound identity references, trust profile, and exact
-  `MCP_ALLOWED_HOSTS` in `AgentConfig`.
-<!-- END GENERATED: additional-deployment-options -->
-
----
-
-## Documentation
-
-The complete documentation is published as the
-[official documentation site](https://knuckles-team.github.io/keycloak-agent/) and is
-the recommended reference for installation, deployment, and day-to-day operation.
-
-| Page | Contents |
-|---|---|
-| [Installation](https://knuckles-team.github.io/keycloak-agent/installation/) | pip, source, extras, prebuilt Docker image |
-| [Deployment](https://knuckles-team.github.io/keycloak-agent/deployment/) | run the MCP server and agent, Compose, Caddy + Technitium, env config |
-| [Usage](https://knuckles-team.github.io/keycloak-agent/usage/) | the MCP tools, the `Api` client, the CLI |
-| [Backing Platform](https://knuckles-team.github.io/keycloak-agent/platform/) | deploy Keycloak with Docker |
-| [Overview](https://knuckles-team.github.io/keycloak-agent/overview/) | the dynamic facade and tool surface |
-| [Concepts](https://knuckles-team.github.io/keycloak-agent/concepts/) | concept registry (`CONCEPT:KEY-*`) |
-
-`AGENTS.md` is the canonical contributor/agent guidance.
-
----
+Architecture and the full environment-variable reference are in [`docs/`](docs/).
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for complete details.
-
----
-
-## Repository Owners
-
-<img width="100%" height="180em" src="https://github-readme-stats.vercel.app/api?username=example&show_icons=true&hide_border=true&&count_private=true&include_all_commits=true" />
-
-![GitHub followers](https://img.shields.io/github/followers/example)
-![GitHub User's stars](https://img.shields.io/github/stars/example)
-
----
-
-## Contribute
-
-Please audit all code changes against the repository's contribution and review requirements, and run:
-
-```bash
-pre-commit run --all-files
-```
-
-<!-- GOVERNED-CAPABILITY:START -->
-## Governed capability contract
-
-This package ships a compact canonical skill surface with specialist procedures
-kept as referenced workflows. The current MCP tools, skill metadata,
-`connector_manifest.yml`, ontology, mappings, shapes, fixtures, migrations,
-tool-schema fingerprints, and certification metadata form one versioned
-capability contract. Validate them together; do not rely on stale tool names or
-historical per-task skill wrappers.
-
-Runtime endpoints, credentials, certificate trust, tenant identity, retention,
-and observability policy are deployment inputs and are never packaged values.
-See [Configuration, trust, and privacy](docs/configuration.md) before enabling a
-network transport, connector ingestion, Arbora delegation, or trace export.
-<!-- GOVERNED-CAPABILITY:END -->
+MIT. See [LICENSE](LICENSE).
