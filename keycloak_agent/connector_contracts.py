@@ -873,8 +873,15 @@ ROLES: tuple[BusinessRole, ...] = (
 #: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
 #: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
 EFFECTS = {
+    "keycloak_agent_authentication_create_authentication_flows": "write",
+    "keycloak_agent_components_create_components": "destructive",
+    "keycloak_agent_groups_create_groups": "write",
+    "keycloak_agent_idps_create_identity_provider_instances": "destructive",
+    "keycloak_agent_organizations_create_organizations": "write",
+    "keycloak_agent_roles_create_roles": "write",
     "keycloak_ingest_clients": "write",
     "keycloak_ingest_groups": "write",
     "keycloak_ingest_realms": "write",
     "keycloak_ingest_users": "write",
+    "keycloak_regenerate_client_secret_by_client_id": "destructive",
 }
