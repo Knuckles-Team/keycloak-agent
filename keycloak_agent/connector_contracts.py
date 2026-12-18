@@ -735,6 +735,98 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
         ),
     ),
+    ToolUseContract(
+        "manage-group-membership",
+        description="Give or withdraw the access a group grants, by group name or path",
+        steps=(
+            ToolStep(
+                "keycloak_resolve_group",
+                params=("group",),
+                result=("group",),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("GROUP_NOT_FOUND", "the named group does not exist"),
+                    Refusal(
+                        "GROUP_AMBIGUOUS",
+                        "several groups carry the name; the full path names one",
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_add_user_to_group",
+                params=("user_id", "group", "confirm"),
+                result=("changed", "user", "group"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("GROUP_NOT_FOUND", "the named group does not exist"),
+                    Refusal(
+                        "GROUP_AMBIGUOUS",
+                        "several groups carry the name; the full path names one",
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_remove_user_from_group",
+                params=("user_id", "group", "confirm"),
+                result=("changed", "user", "group"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("GROUP_NOT_FOUND", "the named group does not exist"),
+                    Refusal(
+                        "GROUP_AMBIGUOUS",
+                        "several groups carry the name; the full path names one",
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_list_group_members",
+                params=("group",),
+                result=("group", "members"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("GROUP_NOT_FOUND", "the named group does not exist"),
+                    Refusal(
+                        "GROUP_AMBIGUOUS",
+                        "several groups carry the name; the full path names one",
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                ),
+            ),
+        ),
+    ),
 )
 
 LINKS: tuple[SurfaceLink, ...] = (
@@ -935,6 +1027,17 @@ LINKS: tuple[SurfaceLink, ...] = (
         prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
         skills=("keycloak-agent-operations",),
     ),
+    SurfaceLink(
+        "manage-group-membership",
+        tools=(
+            "keycloak_resolve_group",
+            "keycloak_add_user_to_group",
+            "keycloak_remove_user_from_group",
+            "keycloak_list_group_members",
+        ),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
 )
 
 LOCATIONS: tuple[DataLocation, ...] = (
@@ -999,6 +1102,7 @@ ROLES: tuple[BusinessRole, ...] = (
             "find-a-person-by-email",
             "ensure-a-person-account",
             "update-or-disable-a-person",
+            "manage-group-membership",
         ),
     ),
     BusinessRole(

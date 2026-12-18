@@ -1,4 +1,5 @@
 from typing import Any
+from urllib.parse import quote
 
 from scion_sdk.exceptions import RefusalError
 
@@ -306,3 +307,135 @@ class Api(ApiClientBase):
         self.request("PUT", f"/admin/realms/{realm}/users/{user_id}", data=merged)
         user = self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
         return {"changed": True, "user": redact_representation(user)}
+
+    def resolve_group(self, group: str) -> dict:
+        """Resolve a group name or full path to the group's id.
+
+        GET /admin/realms/{realm}/groups with the name as the search, or
+        GET /admin/realms/{realm}/group-by-path/{path} when the argument is
+        a full path. Several groups carrying the name are refused, never
+        guessed between; an unknown group is refused and is never created.
+        A read needs no approval and writes nothing.
+        """
+        realm = self._application_realm()
+        name = str(group or "").strip()
+        if not name:
+            raise RefusalError("GROUP_NOT_FOUND", "the group argument is empty")
+        if name.startswith("/"):
+            path = quote(name, safe="")
+            try:
+                found = self.request(
+                    "GET", f"/admin/realms/{realm}/group-by-path/{path}"
+                )
+            except Exception as exc:
+                if "API error: 404" in str(exc):
+                    raise RefusalError(
+                        "GROUP_NOT_FOUND", "the named group does not exist"
+                    ) from exc
+                raise
+            if not isinstance(found, dict) or not found.get("id"):
+                raise RefusalError("GROUP_NOT_FOUND", "the named group does not exist")
+            return {
+                "group": {
+                    "id": found.get("id"),
+                    "name": found.get("name"),
+                    "path": found.get("path"),
+                }
+            }
+        found = self.request(
+            "GET", f"/admin/realms/{realm}/groups", params={"search": name}
+        )
+        matches = [
+            entry
+            for entry in found or []
+            if isinstance(entry, dict)
+            and str(entry.get("name") or "").lower() == name.lower()
+        ]
+        if len(matches) > 1:
+            raise RefusalError(
+                "GROUP_AMBIGUOUS",
+                "several groups carry this name; the full path names one",
+            )
+        if not matches:
+            raise RefusalError("GROUP_NOT_FOUND", "the named group does not exist")
+        entry = matches[0]
+        return {
+            "group": {
+                "id": entry.get("id"),
+                "name": entry.get("name"),
+                "path": entry.get("path"),
+            }
+        }
+
+    def _group_of_user(self, realm: str, user_id: str) -> list:
+        """The groups the user is in, by id."""
+        held = self.request("GET", f"/admin/realms/{realm}/users/{user_id}/groups")
+        return [
+            entry.get("id")
+            for entry in held or []
+            if isinstance(entry, dict) and entry.get("id")
+        ]
+
+    def add_user_to_group(
+        self, user_id: str, group: str, confirm: bool = False
+    ) -> dict:
+        """Add a user to a group, idempotently.
+
+        PUT /admin/realms/{realm}/users/{user-id}/groups/{groupId} after
+        the group is resolved to its id. Adding a member that is already
+        in the group returns ``changed: false`` and sends no write; the
+        group is resolved, never created.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "adding a user to a group")
+        self._get_user_or_refuse(realm, user_id)
+        resolved = self.resolve_group(group)
+        group_id = resolved["group"]["id"]
+        if group_id in self._group_of_user(realm, user_id):
+            return {"changed": False, "user": user_id, "group": resolved["group"]}
+        self.request("PUT", f"/admin/realms/{realm}/users/{user_id}/groups/{group_id}")
+        return {"changed": True, "user": user_id, "group": resolved["group"]}
+
+    def remove_user_from_group(
+        self, user_id: str, group: str, confirm: bool = False
+    ) -> dict:
+        """Remove a user from a group, idempotently.
+
+        DELETE /admin/realms/{realm}/users/{user-id}/groups/{groupId} after
+        the group is resolved to its id. Removing a member that is not in
+        the group returns ``changed: false`` and sends no write; the group
+        is resolved, never created.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "removing a user from a group")
+        self._get_user_or_refuse(realm, user_id)
+        resolved = self.resolve_group(group)
+        group_id = resolved["group"]["id"]
+        if group_id not in self._group_of_user(realm, user_id):
+            return {"changed": False, "user": user_id, "group": resolved["group"]}
+        self.request(
+            "DELETE", f"/admin/realms/{realm}/users/{user_id}/groups/{group_id}"
+        )
+        return {"changed": True, "user": user_id, "group": resolved["group"]}
+
+    def list_group_members(self, group: str) -> dict:
+        """Read the members of a group by name or full path.
+
+        GET /admin/realms/{realm}/groups/{group-id}/members after the
+        group is resolved to its id. A read needs no approval and writes
+        nothing; an unknown group is refused, never created.
+        """
+        realm = self._application_realm()
+        resolved = self.resolve_group(group)
+        members = self.request(
+            "GET",
+            f"/admin/realms/{realm}/groups/{resolved['group']['id']}/members",
+        )
+        return {
+            "group": resolved["group"],
+            "members": [
+                redact_representation(member)
+                for member in members or []
+                if isinstance(member, dict)
+            ],
+        }
