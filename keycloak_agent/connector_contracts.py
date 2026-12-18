@@ -937,6 +937,46 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
         ),
     ),
+    ToolUseContract(
+        "review-links-and-end-sessions",
+        description="Check how a person signs in, or end every session at offboarding",
+        steps=(
+            ToolStep(
+                "keycloak_list_federated_identities",
+                params=("user_id",),
+                result=("user", "identities"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_logout_user",
+                params=("user_id", "confirm"),
+                result=("ended", "user"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
 )
 
 LINKS: tuple[SurfaceLink, ...] = (
@@ -1164,6 +1204,12 @@ LINKS: tuple[SurfaceLink, ...] = (
         prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
         skills=("keycloak-agent-operations",),
     ),
+    SurfaceLink(
+        "review-links-and-end-sessions",
+        tools=("keycloak_list_federated_identities", "keycloak_logout_user"),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
 )
 
 LOCATIONS: tuple[DataLocation, ...] = (
@@ -1231,6 +1277,7 @@ ROLES: tuple[BusinessRole, ...] = (
             "manage-group-membership",
             "manage-user-realm-roles",
             "email-a-login-link",
+            "review-links-and-end-sessions",
         ),
     ),
     BusinessRole(

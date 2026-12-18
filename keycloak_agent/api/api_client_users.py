@@ -725,3 +725,51 @@ class Api(ApiClientBase):
                 ) from exc
             raise
         return {"sent": True, "actions": named, "expiry": expiry}
+
+    def list_federated_identities(self, user_id: str) -> dict:
+        """Read the external identity links of a user.
+
+        GET /admin/realms/{realm}/users/{user-id}/federated-identity:
+        every link carries the provider alias and the external user name,
+        never a token, and the reply passes redact_representation. A read
+        needs no approval and writes nothing.
+        """
+        realm = self._application_realm()
+        self._get_user_or_refuse(realm, user_id)
+        links = self.request(
+            "GET", f"/admin/realms/{realm}/users/{user_id}/federated-identity"
+        )
+        return redact_representation(
+            {
+                "user": user_id,
+                "identities": [
+                    {
+                        "provider": link.get("identityProvider"),
+                        "userName": link.get("userName"),
+                    }
+                    for link in links or []
+                    if isinstance(link, dict)
+                ],
+            }
+        )
+
+    def logout_user(self, user_id: str, confirm: bool = False) -> dict:
+        """End every session of a user, the offboarding step.
+
+        POST /admin/realms/{realm}/users/{user-id}/logout ends every
+        session, so a disabled account stops working at once; the realm
+        counts the sessions first, and with no session the call returns
+        ``ended: 0`` and sends no logout. The logout needs approval;
+        counting the sessions is a read.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "ending the user's sessions")
+        self._get_user_or_refuse(realm, user_id)
+        sessions = self.request(
+            "GET", f"/admin/realms/{realm}/users/{user_id}/sessions"
+        )
+        count = len([s for s in sessions or [] if isinstance(s, dict)])
+        if count == 0:
+            return {"ended": 0, "user": user_id}
+        self.request("POST", f"/admin/realms/{realm}/users/{user_id}/logout")
+        return {"ended": count, "user": user_id}

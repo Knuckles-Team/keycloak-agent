@@ -41,4 +41,4 @@ Governing spec: [spec.md](spec.md).
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010`: `tests/test_group_membership.py::test_add_and_remove_are_idempotent_and_unknown_group_is_refused` — Add a user to a group, remove it, list a group's members.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011`: `tests/test_user_role_mappings.py::test_privileged_role_is_refused_without_its_own_approval` — Add and remove realm role mappings of a user.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012`: `tests/test_send_actions_email.py::test_no_link_is_returned_and_missing_mail_transport_is_refused` — Send a person a first-login or password-reset link.
-- `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013`: `tests/test_federated_identity_and_logout.py::test_logout_with_no_session_is_a_noop_and_links_carry_no_token` (planned) — List a user's federated identities and end its sessions.
+- `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013`: `tests/test_federated_identity_and_logout.py::test_logout_with_no_session_is_a_noop_and_links_carry_no_token` — List a user's federated identities and end its sessions.
