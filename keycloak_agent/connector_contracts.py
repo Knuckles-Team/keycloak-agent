@@ -612,6 +612,33 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
         ),
     ),
+    ToolUseContract(
+        "find-a-person-by-email",
+        description="Look up whether a person already has an account, by exact email",
+        steps=(
+            ToolStep(
+                "keycloak_find_user_by_email",
+                params=("email",),
+                result=("found", "user"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal(
+                        "INVALID_EMAIL", "the email argument is not an email address"
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "MULTIPLE_USERS_SHARE_EMAIL",
+                        "more than one account holds the email; none is returned",
+                    ),
+                ),
+            ),
+        ),
+    ),
 )
 
 LINKS: tuple[SurfaceLink, ...] = (
@@ -794,6 +821,12 @@ LINKS: tuple[SurfaceLink, ...] = (
         prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
         skills=("keycloak-agent-operations",),
     ),
+    SurfaceLink(
+        "find-a-person-by-email",
+        tools=("keycloak_find_user_by_email",),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
 )
 
 LOCATIONS: tuple[DataLocation, ...] = (
@@ -855,6 +888,7 @@ ROLES: tuple[BusinessRole, ...] = (
             "manage-organizations",
             "release-locked-out-users",
             "ingest-identity-inventory",
+            "find-a-person-by-email",
         ),
     ),
     BusinessRole(
