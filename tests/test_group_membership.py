@@ -7,9 +7,10 @@ never created. Mocked HTTP at the Api.request boundary over an
 in-memory store: no network, no real person.
 """
 
+from urllib.parse import unquote
+
 import pytest
 from scion_sdk.exceptions import RefusalError
-from urllib.parse import unquote
 
 from keycloak_agent.api.api_client_users import Api
 from keycloak_agent.mcp import _guard
