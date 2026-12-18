@@ -892,6 +892,51 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
         ),
     ),
+    ToolUseContract(
+        "email-a-login-link",
+        description="Ask the realm to email a first-login or password-reset link",
+        steps=(
+            ToolStep(
+                "keycloak_send_actions_email",
+                params=(
+                    "user_id",
+                    "actions",
+                    "lifespan",
+                    "client_id",
+                    "redirect_uri",
+                    "confirm",
+                ),
+                result=("sent", "actions", "expiry"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal(
+                        "MAIL_TRANSPORT_UNCONFIGURED",
+                        "the realm has no mail transport; no email was sent",
+                    ),
+                    Refusal(
+                        "ACTION_NOT_ALLOWED",
+                        "the call names an action outside the allowed set",
+                    ),
+                    Refusal(
+                        "REDIRECT_NOT_REGISTERED",
+                        "the redirect is not a registered redirect of the client",
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal("USER_HAS_NO_EMAIL", "the account holds no email address"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
 )
 
 LINKS: tuple[SurfaceLink, ...] = (
@@ -1113,6 +1158,12 @@ LINKS: tuple[SurfaceLink, ...] = (
         prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
         skills=("keycloak-agent-operations",),
     ),
+    SurfaceLink(
+        "email-a-login-link",
+        tools=("keycloak_send_actions_email",),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
 )
 
 LOCATIONS: tuple[DataLocation, ...] = (
@@ -1179,6 +1230,7 @@ ROLES: tuple[BusinessRole, ...] = (
             "update-or-disable-a-person",
             "manage-group-membership",
             "manage-user-realm-roles",
+            "email-a-login-link",
         ),
     ),
     BusinessRole(

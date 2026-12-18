@@ -1,3 +1,4 @@
+from fnmatch import fnmatchcase
 from typing import Any
 from urllib.parse import quote
 
@@ -24,6 +25,38 @@ def _privileged_roles() -> set[str]:
     """
     raw = setting("KEYCLOAK_PRIVILEGED_ROLES", "")
     return {part.strip().lower() for part in str(raw or "").split(",") if part.strip()}
+
+
+#: The default allowed action set and lifespan cap of the actions email
+#: (row R012); twelve hours, the identity provider's own default.
+DEFAULT_EMAIL_ACTIONS = "UPDATE_PASSWORD,VERIFY_EMAIL,UPDATE_PROFILE"
+DEFAULT_EMAIL_LIFESPAN = 43200
+
+
+def _allowed_email_actions() -> set[str]:
+    """The action names the realm may email links for (row R012).
+
+    The ``KEYCLOAK_EMAIL_ACTIONS_ALLOWED`` connector setting is a
+    comma-separated list of required-action names; a name outside it is
+    refused with ``ACTION_NOT_ALLOWED``.
+    """
+    raw = setting("KEYCLOAK_EMAIL_ACTIONS_ALLOWED", DEFAULT_EMAIL_ACTIONS)
+    return {part.strip().upper() for part in str(raw or "").split(",") if part.strip()}
+
+
+def _email_lifespan_cap() -> int:
+    """The seconds an emailed link may live for at most (row R012).
+
+    The ``KEYCLOAK_EMAIL_ACTIONS_LIFESPAN`` connector setting caps the
+    lifespan of the generated token; a longer requested lifespan is
+    capped, never granted.
+    """
+    raw = setting("KEYCLOAK_EMAIL_ACTIONS_LIFESPAN", str(DEFAULT_EMAIL_LIFESPAN))
+    try:
+        cap = int(str(raw).strip())
+    except ValueError:
+        cap = DEFAULT_EMAIL_LIFESPAN
+    return cap if cap > 0 else DEFAULT_EMAIL_LIFESPAN
 
 
 def _exact_email(value: str) -> str:
@@ -601,3 +634,94 @@ class Api(ApiClientBase):
             "user": user_id,
             "roles": [str(role.get("name")) for role in resolved],
         }
+
+    def _require_registered_redirect(
+        self, realm: str, client_id: str, redirect_uri: str
+    ) -> None:
+        """Refuse a redirect that is not a registered redirect of the client."""
+        clients = self.request(
+            "GET", f"/admin/realms/{realm}/clients", params={"clientId": client_id}
+        )
+        registered: list[str] = []
+        for client in clients or []:
+            if isinstance(client, dict) and client.get("clientId") == client_id:
+                registered = [
+                    str(uri) for uri in client.get("redirectUris") or [] if uri
+                ]
+                break
+        if not registered:
+            raise RefusalError(
+                "REDIRECT_NOT_REGISTERED",
+                "the client holds no registered redirects",
+            )
+        if not any(fnmatchcase(redirect_uri, pattern) for pattern in registered):
+            raise RefusalError(
+                "REDIRECT_NOT_REGISTERED",
+                "the redirect is not a registered redirect of the client",
+            )
+
+    def send_actions_email(
+        self,
+        user_id: str,
+        actions: list[str],
+        lifespan: int | None = None,
+        client_id: str | None = None,
+        redirect_uri: str | None = None,
+        confirm: bool = False,
+    ) -> dict:
+        """Send the user a first-login or password-reset link.
+
+        PUT /admin/realms/{realm}/users/{user-id}/execute-actions-email:
+        the identity provider creates and sends the link for the named
+        required actions; the reply holds ``sent: true``, the actions and
+        the expiry only, and no link, token or password reaches the
+        caller. The allowed action set and the lifespan cap are connector
+        settings; a realm without a mail transport is refused and sends
+        nothing, so the caller can fall back to another path.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "sending an actions email")
+        allowed = _allowed_email_actions()
+        named = [str(action).strip().upper() for action in actions or []]
+        if not named or any(action not in allowed for action in named):
+            raise RefusalError(
+                "ACTION_NOT_ALLOWED",
+                "the call names an action outside the allowed set",
+            )
+        cap = _email_lifespan_cap()
+        expiry = cap if lifespan is None else max(1, min(int(lifespan), cap))
+        current = self._get_user_or_refuse(realm, user_id)
+        if not str(current.get("email") or "").strip():
+            raise RefusalError(
+                "USER_HAS_NO_EMAIL", "the account holds no email address"
+            )
+        params: dict[str, Any] = {"lifespan": expiry}
+        if client_id is not None:
+            params["client_id"] = str(client_id)
+        if redirect_uri is not None:
+            if client_id is None:
+                raise RefusalError(
+                    "REDIRECT_NOT_REGISTERED",
+                    "the redirect names no client to be a redirect of",
+                )
+            self._require_registered_redirect(realm, str(client_id), str(redirect_uri))
+            params["redirect_uri"] = str(redirect_uri)
+        try:
+            self.request(
+                "PUT",
+                f"/admin/realms/{realm}/users/{user_id}/execute-actions-email",
+                params=params,
+                data=named,
+            )
+        except Exception as exc:
+            if "API error: 400" in str(exc):
+                raise RefusalError(
+                    "MAIL_TRANSPORT_UNCONFIGURED",
+                    "the realm has no mail transport configured; no email was sent",
+                ) from exc
+            if "API error: 404" in str(exc):
+                raise RefusalError(
+                    "USER_NOT_FOUND", "the named user does not exist"
+                ) from exc
+            raise
+        return {"sent": True, "actions": named, "expiry": expiry}

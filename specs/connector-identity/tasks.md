@@ -15,5 +15,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T009 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009 Update a user and disable or enable it. Size: S, 1 PR.
 - [x] T010 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010 Add a user to a group, remove it, list a group's members. Size: S, 1 PR.
 - [x] T011 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011 Add and remove realm role mappings of a user. Size: S, 1 PR.
-- [ ] T012 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012 Send a person a first-login or password-reset link. Size: S, 1 PR.
+- [x] T012 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012 Send a person a first-login or password-reset link. Size: S, 1 PR.
 - [ ] T013 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013 List a user's federated identities and end its sessions. Size: S, 1 PR.
