@@ -95,7 +95,7 @@ class Api(ApiClientBase):
             self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
         )
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -113,7 +113,7 @@ class Api(ApiClientBase):
             data={"username": username, "email": email, "enabled": enabled},
         )
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -126,7 +126,7 @@ class Api(ApiClientBase):
         """
         return self.request("DELETE", f"/admin/realms/{realm}/users/{user_id}")
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2
     # A credential change: the destructive effect is the owner-approval gate
     # until the SDK's approval_required lands, and arbora previews it first.
     @destructive_operation
@@ -246,7 +246,7 @@ class Api(ApiClientBase):
             }
         )
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -315,7 +315,7 @@ class Api(ApiClientBase):
             raise RefusalError("USER_NOT_FOUND", "the named user does not exist")
         return user
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -369,7 +369,7 @@ class Api(ApiClientBase):
         user = self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
         return {"changed": True, "user": redact_representation(user)}
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -463,7 +463,7 @@ class Api(ApiClientBase):
             if isinstance(entry, dict) and entry.get("id")
         ]
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -489,7 +489,7 @@ class Api(ApiClientBase):
         self.request("PUT", f"/admin/realms/{realm}/users/{user_id}/groups/{group_id}")
         return {"changed": True, "user": user_id, "group": resolved["group"]}
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -586,7 +586,7 @@ class Api(ApiClientBase):
             ],
         }
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -653,7 +653,7 @@ class Api(ApiClientBase):
             "roles": [str(role.get("name")) for role in resolved],
         }
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -727,7 +727,7 @@ class Api(ApiClientBase):
                 "the redirect is not a registered redirect of the client",
             )
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012
     # The destructive effect is the owner-approval gate until the SDK's
     # approval_required lands: arbora's plan and the owner approve through it.
     @destructive_operation
@@ -826,7 +826,7 @@ class Api(ApiClientBase):
             }
         )
 
-    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013
+    # Row: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013
     # A state-changing write: the destructive effect is the owner-approval
     # gate until the SDK's approval_required lands.
     @destructive_operation
