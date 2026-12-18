@@ -93,6 +93,44 @@ class Api(ApiClientBase):
 
         require_write_approval(confirmed, action)
 
+    def _exact_user_by_email(self, realm: str, email: str) -> dict | None:
+        """The one account whose email equals ``email``, or ``None``.
+
+        GET /admin/realms/{realm}/users with the email as the search query.
+        The admin search is a prefix match, so the reply is filtered to
+        equality; two accounts sharing the email are refused, never guessed
+        between.
+        """
+        found = self.request(
+            "GET", f"/admin/realms/{realm}/users", params={"search": email}
+        )
+        matches = [
+            user
+            for user in found or []
+            if isinstance(user, dict)
+            and str(user.get("email") or "").lower() == email.lower()
+        ]
+        if len(matches) > 1:
+            raise RefusalError(
+                "MULTIPLE_USERS_SHARE_EMAIL",
+                "more than one account holds this email; no account is returned",
+            )
+        return matches[0] if matches else None
+
+    def _username_belongs_to_another(
+        self, realm: str, username: str, email: str
+    ) -> bool:
+        """Whether the username is taken by an account with a different email."""
+        found = self.request(
+            "GET", f"/admin/realms/{realm}/users", params={"search": username}
+        )
+        return any(
+            isinstance(user, dict)
+            and user.get("username") == username
+            and str(user.get("email") or "").lower() != email.lower()
+            for user in found or []
+        )
+
     def find_user_by_email(self, email: str) -> dict:
         """Find one person's account by exact email.
 
@@ -105,23 +143,9 @@ class Api(ApiClientBase):
         """
         realm = self._application_realm()
         wanted = _exact_email(email)
-        found = self.request(
-            "GET", f"/admin/realms/{realm}/users", params={"search": wanted}
-        )
-        matches = [
-            user
-            for user in found or []
-            if isinstance(user, dict)
-            and str(user.get("email") or "").lower() == wanted.lower()
-        ]
-        if len(matches) > 1:
-            raise RefusalError(
-                "MULTIPLE_USERS_SHARE_EMAIL",
-                "more than one account holds this email; no account is returned",
-            )
-        if not matches:
+        user = self._exact_user_by_email(realm, wanted)
+        if user is None:
             return {"found": False}
-        user = matches[0]
         groups = self.request(
             "GET", f"/admin/realms/{realm}/users/{user.get('id')}/groups"
         )
@@ -144,3 +168,52 @@ class Api(ApiClientBase):
                 },
             }
         )
+
+    def ensure_user(
+        self,
+        email: str,
+        first_name: str | None = None,
+        last_name: str | None = None,
+        username: str | None = None,
+        email_verified: bool = False,
+        enabled: bool = True,
+        required_actions: list[str] | None = None,
+        confirm: bool = False,
+    ) -> dict:
+        """Ensure a person's account exists, idempotently.
+
+        Looks the user up by exact email (R007): an existing account comes
+        back with ``created: false`` and nothing changes; an absent one is
+        created and comes back with ``created: true``. A second identical
+        call never creates a second user. It sets no password and puts no
+        credential in its reply or its audit record; the username defaults
+        to the email local part and a taken username with a different email
+        is refused.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "creating an account")
+        wanted = _exact_email(email)
+        existing = self._exact_user_by_email(realm, wanted)
+        if existing is not None:
+            return {"created": False, "user": redact_representation(existing)}
+        handle = (username or wanted.partition("@")[0]).strip()
+        if self._username_belongs_to_another(realm, handle, wanted):
+            raise RefusalError(
+                "USERNAME_TAKEN",
+                "the username is taken by an account with a different email",
+            )
+        data: dict[str, Any] = {
+            "username": handle,
+            "email": wanted,
+            "enabled": enabled,
+            "emailVerified": email_verified,
+        }
+        if first_name is not None:
+            data["firstName"] = first_name
+        if last_name is not None:
+            data["lastName"] = last_name
+        if required_actions:
+            data["requiredActions"] = list(required_actions)
+        self.request("POST", f"/admin/realms/{realm}/users", data=data)
+        created = self._exact_user_by_email(realm, wanted)
+        return {"created": True, "user": redact_representation(created)}

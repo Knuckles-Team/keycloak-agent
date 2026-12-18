@@ -639,6 +639,46 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
         ),
     ),
+    ToolUseContract(
+        "ensure-a-person-account",
+        description="Create a person's account when absent, and never a second one",
+        steps=(
+            ToolStep(
+                "keycloak_ensure_user",
+                params=(
+                    "email",
+                    "first_name",
+                    "last_name",
+                    "username",
+                    "email_verified",
+                    "enabled",
+                    "required_actions",
+                    "confirm",
+                ),
+                result=("created", "user"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal(
+                        "INVALID_EMAIL", "the email argument is not an email address"
+                    ),
+                    Refusal(
+                        "USERNAME_TAKEN",
+                        "the username is taken by an account with a different email",
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
 )
 
 LINKS: tuple[SurfaceLink, ...] = (
@@ -827,6 +867,12 @@ LINKS: tuple[SurfaceLink, ...] = (
         prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
         skills=("keycloak-agent-operations",),
     ),
+    SurfaceLink(
+        "ensure-a-person-account",
+        tools=("keycloak_ensure_user",),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
 )
 
 LOCATIONS: tuple[DataLocation, ...] = (
@@ -889,6 +935,7 @@ ROLES: tuple[BusinessRole, ...] = (
             "release-locked-out-users",
             "ingest-identity-inventory",
             "find-a-person-by-email",
+            "ensure-a-person-account",
         ),
     ),
     BusinessRole(
