@@ -4,6 +4,7 @@ from urllib.parse import quote
 
 from scion_sdk.config import setting
 from scion_sdk.exceptions import RefusalError
+from scion_sdk.mcp.destructive import destructive_operation
 
 from keycloak_agent.api._secrets import redact_representation
 from keycloak_agent.api.api_client_base import ApiClientBase
@@ -94,20 +95,41 @@ class Api(ApiClientBase):
             self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
         )
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def create_user(
         self, realm: str, username: str, email: str | None = None, enabled: bool = True
     ) -> dict:
-        """Create a user."""
+        """Create a user.
+
+        A person-lifecycle write: the served tool carries the destructive
+        effect, the owner-approval gate until ``approval_required`` lands.
+        """
         return self.request(
             "POST",
             f"/admin/realms/{realm}/users",
             data={"username": username, "email": email, "enabled": enabled},
         )
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def delete_user(self, realm: str, user_id: str) -> dict:
-        """Delete a user."""
+        """Delete a user.
+
+        The separate destructive tool row R009 leaves deletion to: the
+        served tool carries the destructive effect, the owner-approval gate
+        until ``approval_required`` lands.
+        """
         return self.request("DELETE", f"/admin/realms/{realm}/users/{user_id}")
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2
+    # A credential change: the destructive effect is the owner-approval gate
+    # until the SDK's approval_required lands, and arbora previews it first.
+    @destructive_operation
     def reset_password(
         self,
         realm: str,
@@ -120,7 +142,9 @@ class Api(ApiClientBase):
 
         Refuses with ``confirmation_required`` unless ``confirm`` is true. The
         password never appears in a tool result, an error or a log: the request
-        error path carries the status code only, never the request body.
+        error path carries the status code only, never the request body. The
+        ``confirm`` argument is the second layer; the approval comes from
+        arbora's plan and the owner, never from this flag.
         """
         if not confirm:
             return dict(PASSWORD_RESET_CONFIRMATION_REQUIRED)
@@ -222,6 +246,10 @@ class Api(ApiClientBase):
             }
         )
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def ensure_user(
         self,
         email: str,
@@ -241,7 +269,9 @@ class Api(ApiClientBase):
         call never creates a second user. It sets no password and puts no
         credential in its reply or its audit record; the username defaults
         to the email local part and a taken username with a different email
-        is refused.
+        is refused. The ``confirm`` argument is the second layer; the
+        approval comes from arbora's plan and the owner, never from this
+        flag.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "creating an account")
@@ -285,6 +315,10 @@ class Api(ApiClientBase):
             raise RefusalError("USER_NOT_FOUND", "the named user does not exist")
         return user
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def update_user(
         self,
         user_id: str,
@@ -301,7 +335,9 @@ class Api(ApiClientBase):
         it was not given, writes the merged representation and re-reads the
         user. Setting the state the user already holds reports
         ``changed: false``. Deletion stays a separate destructive tool,
-        ``keycloak_delete_user``.
+        ``keycloak_delete_user``. The ``confirm`` argument is the second
+        layer; the approval comes from arbora's plan and the owner, never
+        from this flag.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "updating an account")
@@ -333,6 +369,10 @@ class Api(ApiClientBase):
         user = self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
         return {"changed": True, "user": redact_representation(user)}
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def set_user_enabled(
         self, user_id: str, enabled: bool, confirm: bool = False
     ) -> dict:
@@ -340,7 +380,9 @@ class Api(ApiClientBase):
 
         Disabling is the offboarding step that keeps the account and its
         history, and it is reversible. Setting the state the account already
-        holds succeeds with ``changed: false`` and sends no write.
+        holds succeeds with ``changed: false`` and sends no write. The
+        ``confirm`` argument is the second layer; the approval comes from
+        arbora's plan and the owner, never from this flag.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "changing the enabled state")
@@ -421,6 +463,10 @@ class Api(ApiClientBase):
             if isinstance(entry, dict) and entry.get("id")
         ]
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def add_user_to_group(
         self, user_id: str, group: str, confirm: bool = False
     ) -> dict:
@@ -429,7 +475,9 @@ class Api(ApiClientBase):
         PUT /admin/realms/{realm}/users/{user-id}/groups/{groupId} after
         the group is resolved to its id. Adding a member that is already
         in the group returns ``changed: false`` and sends no write; the
-        group is resolved, never created.
+        group is resolved, never created. The ``confirm`` argument is the
+        second layer; the approval comes from arbora's plan and the owner,
+        never from this flag.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "adding a user to a group")
@@ -441,6 +489,10 @@ class Api(ApiClientBase):
         self.request("PUT", f"/admin/realms/{realm}/users/{user_id}/groups/{group_id}")
         return {"changed": True, "user": user_id, "group": resolved["group"]}
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def remove_user_from_group(
         self, user_id: str, group: str, confirm: bool = False
     ) -> dict:
@@ -449,7 +501,9 @@ class Api(ApiClientBase):
         DELETE /admin/realms/{realm}/users/{user-id}/groups/{groupId} after
         the group is resolved to its id. Removing a member that is not in
         the group returns ``changed: false`` and sends no write; the group
-        is resolved, never created.
+        is resolved, never created. The ``confirm`` argument is the second
+        layer; the approval comes from arbora's plan and the owner, never
+        from this flag.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "removing a user from a group")
@@ -532,6 +586,10 @@ class Api(ApiClientBase):
             ],
         }
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def add_realm_roles_to_user(
         self,
         user_id: str,
@@ -547,7 +605,10 @@ class Api(ApiClientBase):
         write. A role whose name is in the ``KEYCLOAK_PRIVILEGED_ROLES``
         setting is refused with ``PRIVILEGED_ROLE_NOT_APPROVED`` unless
         the call also carries ``privileged_confirm``, so a routine
-        onboarding can never grant an administrator role.
+        onboarding can never grant an administrator role. The ``confirm``
+        and ``privileged_confirm`` arguments are the second layer; the
+        approval comes from arbora's plan and the owner, never from these
+        flags.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "mapping realm roles to a user")
@@ -592,6 +653,10 @@ class Api(ApiClientBase):
             "roles": [str(role.get("name")) for role in resolved],
         }
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def remove_realm_roles_from_user(
         self, user_id: str, roles: list[str], confirm: bool = False
     ) -> dict:
@@ -600,7 +665,9 @@ class Api(ApiClientBase):
         DELETE /admin/realms/{realm}/users/{user-id}/role-mappings/realm
         for the roles the user actually holds directly; removing a role
         the user does not hold returns ``changed: false`` and sends no
-        write. Withdrawal never needs the privileged-role confirmation.
+        write. Withdrawal never needs the privileged-role confirmation. The
+        ``confirm`` argument is the second layer; the approval comes from
+        arbora's plan and the owner, never from this flag.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "unmapping realm roles from a user")
@@ -660,6 +727,10 @@ class Api(ApiClientBase):
                 "the redirect is not a registered redirect of the client",
             )
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def send_actions_email(
         self,
         user_id: str,
@@ -677,7 +748,9 @@ class Api(ApiClientBase):
         the expiry only, and no link, token or password reaches the
         caller. The allowed action set and the lifespan cap are connector
         settings; a realm without a mail transport is refused and sends
-        nothing, so the caller can fall back to another path.
+        nothing, so the caller can fall back to another path. The
+        ``confirm`` argument is the second layer; the approval comes from
+        arbora's plan and the owner, never from this flag.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "sending an actions email")
@@ -753,6 +826,10 @@ class Api(ApiClientBase):
             }
         )
 
+    # spec: CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013
+    # A state-changing write: the destructive effect is the owner-approval
+    # gate until the SDK's approval_required lands.
+    @destructive_operation
     def logout_user(self, user_id: str, confirm: bool = False) -> dict:
         """End every session of a user, the offboarding step.
 
@@ -760,7 +837,9 @@ class Api(ApiClientBase):
         session, so a disabled account stops working at once; the realm
         counts the sessions first, and with no session the call returns
         ``ended: 0`` and sends no logout. The logout needs approval;
-        counting the sessions is a read.
+        counting the sessions is a read. The ``confirm`` argument is the
+        second layer; the approval comes from arbora's plan and the owner,
+        never from this flag.
         """
         realm = self._application_realm()
         self._require_write_approval(confirm, "ending the user's sessions")

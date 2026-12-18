@@ -17,6 +17,7 @@ Every tool takes a realm (default master). Group, role, organization and flow to
 
 - Name the realm in every request and report.
 - Deletes take confirm=true; pass it only after the person agrees.
+- Person-lifecycle write tools are gated: they carry the destructive effect, which is the owner-approval gate until the SDK's `approval_required` lands. The `confirm` (and `privileged_confirm` for realm-role mappings) arguments are the second layer; the approval comes from arbora's plan and the owner, never from this flag.
 - Verify sign-in through the browser path after changing flows or providers.
 
 ## Task workflows

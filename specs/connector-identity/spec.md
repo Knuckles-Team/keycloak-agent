@@ -16,6 +16,29 @@ The specs of this repository were read; none owns this capability. This spec sta
 
 In scope: the rows of [requirements.md](requirements.md). Out of scope: the SDK modules and the engine, which own the shared capabilities.
 
+## Served tools
+
+The person-lifecycle tools of rows R007 to R013 are served one tool per operation of `keycloak_agent/api/api_client_users.py::Api`, under these served names and with these effects:
+
+| Served tool | Row | Effect |
+|---|---|---|
+| `keycloak_find_user_by_email` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007` | read |
+| `keycloak_ensure_user` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008` | write, gated |
+| `keycloak_update_user` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009` | write, gated |
+| `keycloak_set_user_enabled` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009` | write, gated |
+| `keycloak_delete_user` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009` | write, gated |
+| `keycloak_add_user_to_group` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010` | write, gated |
+| `keycloak_remove_user_from_group` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010` | write, gated |
+| `keycloak_list_group_members` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010` | read |
+| `keycloak_list_user_realm_roles` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011` | read |
+| `keycloak_add_realm_roles_to_user` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011` | write, gated |
+| `keycloak_remove_realm_roles_from_user` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011` | write, gated |
+| `keycloak_send_actions_email` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012` | write, gated |
+| `keycloak_list_federated_identities` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013` | read |
+| `keycloak_logout_user` | `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013` | write, gated |
+
+Row R012 names the email tool `keycloak_send_user_actions_email`; the served name is `keycloak_send_actions_email`. Row R013 names the identity tool `keycloak_list_user_federated_identities`; the served name is `keycloak_list_federated_identities`. A gated write declares the destructive effect: the effect is the owner-approval gate until the SDK's `approval_required` lands, and `confirm` and `privileged_confirm` are the second layer — the approval comes from arbora's plan and the owner, never from the flag. Beside them the earlier `keycloak_create_user`, `keycloak_reset_password` and `keycloak_delete_user` writes are served with the same gated effect, and `keycloak_list_users`, `keycloak_get_user` and `keycloak_resolve_group` are served as reads.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The connector is filed under its fleet name (Priority: P1)
