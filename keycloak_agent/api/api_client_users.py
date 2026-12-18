@@ -6,15 +6,22 @@ from keycloak_agent.api._secrets import redact_representation
 from keycloak_agent.api.api_client_base import ApiClientBase
 
 
+def _is_email(value: str) -> bool:
+    """Whether the value has the shape of an email address."""
+    email = str(value or "").strip()
+    local, at, domain = email.partition("@")
+    return bool(at and local and domain and "." in domain and "@" not in local)
+
+
 def _exact_email(value: str) -> str:
     """A trimmed email address, or the typed ``INVALID_EMAIL`` refusal."""
     email = str(value or "").strip()
-    local, at, domain = email.partition("@")
-    if not at or not local or not domain or "." not in domain or "@" in local:
+    if not _is_email(email):
         raise RefusalError(
             "INVALID_EMAIL", "the email argument is not an email address"
         )
     return email
+
 
 #: Refusal payload of a password reset that omits the confirmation, following
 #: the confirm pattern of keycloak_agent/mcp/_guard.py.
@@ -217,3 +224,85 @@ class Api(ApiClientBase):
         self.request("POST", f"/admin/realms/{realm}/users", data=data)
         created = self._exact_user_by_email(realm, wanted)
         return {"created": True, "user": redact_representation(created)}
+
+    def _get_user_or_refuse(self, realm: str, user_id: str) -> dict:
+        """The user representation, or the typed ``USER_NOT_FOUND`` refusal."""
+        try:
+            user = self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
+        except Exception as exc:
+            if "API error: 404" in str(exc):
+                raise RefusalError(
+                    "USER_NOT_FOUND", "the named user does not exist"
+                ) from exc
+            raise
+        if not isinstance(user, dict):
+            raise RefusalError("USER_NOT_FOUND", "the named user does not exist")
+        return user
+
+    def update_user(
+        self,
+        user_id: str,
+        first_name: str | None = None,
+        last_name: str | None = None,
+        email: str | None = None,
+        attributes: dict[str, Any] | None = None,
+        required_actions: list[str] | None = None,
+        confirm: bool = False,
+    ) -> dict:
+        """Change the details of one user and keep what was not given.
+
+        Reads the representation, merges — never replaces — the attributes
+        it was not given, writes the merged representation and re-reads the
+        user. Setting the state the user already holds reports
+        ``changed: false``. Deletion stays a separate destructive tool,
+        ``keycloak_delete_user``.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "updating an account")
+        if email is not None and not _is_email(email):
+            raise RefusalError(
+                "INVALID_ARGUMENT", "the email argument is not an email address"
+            )
+        current = self._get_user_or_refuse(realm, user_id)
+        merged = dict(current)
+        changed = False
+        for key, value in (
+            ("firstName", first_name),
+            ("lastName", last_name),
+            ("email", email),
+        ):
+            if value is not None:
+                merged[key] = value
+                changed |= current.get(key) != value
+        if required_actions is not None:
+            merged["requiredActions"] = list(required_actions)
+            changed |= (current.get("requiredActions") or []) != list(required_actions)
+        if attributes:
+            held = current.get("attributes") or {}
+            merged["attributes"] = {**held, **attributes}
+            changed |= merged["attributes"] != held
+        if not changed:
+            return {"changed": False, "user": redact_representation(current)}
+        self.request("PUT", f"/admin/realms/{realm}/users/{user_id}", data=merged)
+        user = self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
+        return {"changed": True, "user": redact_representation(user)}
+
+    def set_user_enabled(
+        self, user_id: str, enabled: bool, confirm: bool = False
+    ) -> dict:
+        """Set whether one user's account is enabled.
+
+        Disabling is the offboarding step that keeps the account and its
+        history, and it is reversible. Setting the state the account already
+        holds succeeds with ``changed: false`` and sends no write.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "changing the enabled state")
+        current = self._get_user_or_refuse(realm, user_id)
+        if current.get("enabled") == enabled:
+            return {"changed": False, "user": redact_representation(current)}
+        merged = dict(current)
+        merged["enabled"] = enabled
+        self.request("PUT", f"/admin/realms/{realm}/users/{user_id}", data=merged)
+        user = self.request("GET", f"/admin/realms/{realm}/users/{user_id}")
+        return {"changed": True, "user": redact_representation(user)}

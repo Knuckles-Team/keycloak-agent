@@ -37,7 +37,7 @@ Governing spec: [spec.md](spec.md).
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R006`: `tests/test_user_lifecycle_realm_guard.py::test_master_realm_is_refused_before_any_request` — The identity-provider realm is fixed to the application realm.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007`: `tests/test_find_user_by_email.py::test_exact_email_returns_one_user_and_a_prefix_returns_none` — Find a person's account by exact email.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008`: `tests/test_ensure_user.py::test_ensure_twice_creates_one_user_and_reports_created_once` — Ensure a person's account exists, idempotently.
-- `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009`: `tests/test_update_user.py::test_disable_twice_reports_changed_once_and_keeps_attributes` (planned) — Update a user and disable or enable it.
+- `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009`: `tests/test_update_user.py::test_disable_twice_reports_changed_once_and_keeps_attributes` — Update a user and disable or enable it.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010`: `tests/test_group_membership.py::test_add_and_remove_are_idempotent_and_unknown_group_is_refused` (planned) — Add a user to a group, remove it, list a group's members.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011`: `tests/test_user_role_mappings.py::test_privileged_role_is_refused_without_its_own_approval` (planned) — Add and remove realm role mappings of a user.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012`: `tests/test_send_actions_email.py::test_no_link_is_returned_and_missing_mail_transport_is_refused` (planned) — Send a person a first-login or password-reset link.

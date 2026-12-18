@@ -12,7 +12,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T006 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R006 The identity-provider realm is fixed to the application realm. Size: S, 1 PR.
 - [x] T007 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007 Find a person's account by exact email. Size: S, 1 PR.
 - [x] T008 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008 Ensure a person's account exists, idempotently. Size: S, 1 PR.
-- [ ] T009 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009 Update a user and disable or enable it. Size: S, 1 PR.
+- [x] T009 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009 Update a user and disable or enable it. Size: S, 1 PR.
 - [ ] T010 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010 Add a user to a group, remove it, list a group's members. Size: S, 1 PR.
 - [ ] T011 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011 Add and remove realm role mappings of a user. Size: S, 1 PR.
 - [ ] T012 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012 Send a person a first-login or password-reset link. Size: S, 1 PR.
