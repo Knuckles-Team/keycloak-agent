@@ -827,6 +827,71 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
         ),
     ),
+    ToolUseContract(
+        "manage-user-realm-roles",
+        description="Give or withdraw the realm roles a user holds, by role name",
+        steps=(
+            ToolStep(
+                "keycloak_list_user_realm_roles",
+                params=("user_id",),
+                result=("user", "direct", "effective"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_add_realm_roles_to_user",
+                params=("user_id", "roles", "confirm", "privileged_confirm"),
+                result=("changed", "user", "roles"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("ROLE_NOT_FOUND", "the named realm role does not exist"),
+                    Refusal(
+                        "PRIVILEGED_ROLE_NOT_APPROVED",
+                        "the call would map an administrator role without its approval",
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_remove_realm_roles_from_user",
+                params=("user_id", "roles", "confirm"),
+                result=("changed", "user", "roles"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("ROLE_NOT_FOUND", "the named realm role does not exist"),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
 )
 
 LINKS: tuple[SurfaceLink, ...] = (
@@ -1038,6 +1103,16 @@ LINKS: tuple[SurfaceLink, ...] = (
         prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
         skills=("keycloak-agent-operations",),
     ),
+    SurfaceLink(
+        "manage-user-realm-roles",
+        tools=(
+            "keycloak_list_user_realm_roles",
+            "keycloak_add_realm_roles_to_user",
+            "keycloak_remove_realm_roles_from_user",
+        ),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
 )
 
 LOCATIONS: tuple[DataLocation, ...] = (
@@ -1103,6 +1178,7 @@ ROLES: tuple[BusinessRole, ...] = (
             "ensure-a-person-account",
             "update-or-disable-a-person",
             "manage-group-membership",
+            "manage-user-realm-roles",
         ),
     ),
     BusinessRole(

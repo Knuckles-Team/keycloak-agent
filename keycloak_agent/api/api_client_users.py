@@ -1,6 +1,7 @@
 from typing import Any
 from urllib.parse import quote
 
+from scion_sdk.config import setting
 from scion_sdk.exceptions import RefusalError
 
 from keycloak_agent.api._secrets import redact_representation
@@ -12,6 +13,17 @@ def _is_email(value: str) -> bool:
     email = str(value or "").strip()
     local, at, domain = email.partition("@")
     return bool(at and local and domain and "." in domain and "@" not in local)
+
+
+def _privileged_roles() -> set[str]:
+    """The administrator role names, read once per call from the setting.
+
+    The ``KEYCLOAK_PRIVILEGED_ROLES`` connector setting is a comma-separated
+    list of realm role names whose mapping is refused without the approval
+    of the privileged-role confirmation (row R011).
+    """
+    raw = setting("KEYCLOAK_PRIVILEGED_ROLES", "")
+    return {part.strip().lower() for part in str(raw or "").split(",") if part.strip()}
 
 
 def _exact_email(value: str) -> str:
@@ -438,4 +450,154 @@ class Api(ApiClientBase):
                 for member in members or []
                 if isinstance(member, dict)
             ],
+        }
+
+    def _role_or_refuse(self, realm: str, name: str) -> dict:
+        """The role representation by name, or the typed ``ROLE_NOT_FOUND``."""
+        try:
+            role = self.request(
+                "GET", f"/admin/realms/{realm}/roles/{quote(name, safe='')}"
+            )
+        except Exception as exc:
+            if "API error: 404" in str(exc):
+                raise RefusalError(
+                    "ROLE_NOT_FOUND", "the named realm role does not exist"
+                ) from exc
+            raise
+        if not isinstance(role, dict) or not role.get("id"):
+            raise RefusalError("ROLE_NOT_FOUND", "the named realm role does not exist")
+        return role
+
+    def _direct_realm_roles(self, realm: str, user_id: str) -> list:
+        """The realm roles mapped directly to the user."""
+        held = self.request(
+            "GET", f"/admin/realms/{realm}/users/{user_id}/role-mappings/realm"
+        )
+        return [role for role in held or [] if isinstance(role, dict)]
+
+    def list_user_realm_roles(self, user_id: str) -> dict:
+        """Read the realm roles mapped to a user, direct and effective apart.
+
+        GET /admin/realms/{realm}/users/{user-id}/role-mappings/realm for
+        the direct mappings and the same path under /composite for the
+        effective ones, so a role a group grants is marked apart from one
+        the user holds directly. A read needs no approval and writes
+        nothing.
+        """
+        realm = self._application_realm()
+        self._get_user_or_refuse(realm, user_id)
+        direct = self._direct_realm_roles(realm, user_id)
+        effective = self.request(
+            "GET",
+            f"/admin/realms/{realm}/users/{user_id}/role-mappings/realm/composite",
+        )
+        return {
+            "user": user_id,
+            "direct": [role.get("name") for role in direct],
+            "effective": [
+                role.get("name") for role in effective or [] if isinstance(role, dict)
+            ],
+        }
+
+    def add_realm_roles_to_user(
+        self,
+        user_id: str,
+        roles: list[str],
+        confirm: bool = False,
+        privileged_confirm: bool = False,
+    ) -> dict:
+        """Map realm roles to a user, idempotently.
+
+        POST /admin/realms/{realm}/users/{user-id}/role-mappings/realm for
+        the roles the user does not already hold directly; mapping a role
+        the user already holds returns ``changed: false`` and sends no
+        write. A role whose name is in the ``KEYCLOAK_PRIVILEGED_ROLES``
+        setting is refused with ``PRIVILEGED_ROLE_NOT_APPROVED`` unless
+        the call also carries ``privileged_confirm``, so a routine
+        onboarding can never grant an administrator role.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "mapping realm roles to a user")
+        privileged = _privileged_roles()
+        self._get_user_or_refuse(realm, user_id)
+        wanted = [str(name).strip() for name in roles or [] if str(name or "").strip()]
+        if not wanted:
+            return {"changed": False, "user": user_id, "roles": []}
+        resolved = [self._role_or_refuse(realm, name) for name in wanted]
+        flagged = [
+            str(role.get("name"))
+            for role in resolved
+            if str(role.get("name") or "").lower() in privileged
+        ]
+        if flagged and not privileged_confirm:
+            raise RefusalError(
+                "PRIVILEGED_ROLE_NOT_APPROVED",
+                "the call would map an administrator role; pass "
+                "privileged_confirm=true after the person agrees",
+            )
+        held = {
+            str(role.get("name") or "").lower()
+            for role in self._direct_realm_roles(realm, user_id)
+        }
+        missing = [
+            role for role in resolved if str(role.get("name") or "").lower() not in held
+        ]
+        if not missing:
+            return {
+                "changed": False,
+                "user": user_id,
+                "roles": [str(role.get("name")) for role in resolved],
+            }
+        self.request(
+            "POST",
+            f"/admin/realms/{realm}/users/{user_id}/role-mappings/realm",
+            data=[{"id": role.get("id"), "name": role.get("name")} for role in missing],
+        )
+        return {
+            "changed": True,
+            "user": user_id,
+            "roles": [str(role.get("name")) for role in resolved],
+        }
+
+    def remove_realm_roles_from_user(
+        self, user_id: str, roles: list[str], confirm: bool = False
+    ) -> dict:
+        """Unmap realm roles from a user, idempotently.
+
+        DELETE /admin/realms/{realm}/users/{user-id}/role-mappings/realm
+        for the roles the user actually holds directly; removing a role
+        the user does not hold returns ``changed: false`` and sends no
+        write. Withdrawal never needs the privileged-role confirmation.
+        """
+        realm = self._application_realm()
+        self._require_write_approval(confirm, "unmapping realm roles from a user")
+        self._get_user_or_refuse(realm, user_id)
+        wanted = [str(name).strip() for name in roles or [] if str(name or "").strip()]
+        if not wanted:
+            return {"changed": False, "user": user_id, "roles": []}
+        resolved = [self._role_or_refuse(realm, name) for name in wanted]
+        held = {
+            str(role.get("name") or "").lower()
+            for role in self._direct_realm_roles(realm, user_id)
+        }
+        removable = [
+            role for role in resolved if str(role.get("name") or "").lower() in held
+        ]
+        if not removable:
+            return {
+                "changed": False,
+                "user": user_id,
+                "roles": [str(role.get("name")) for role in resolved],
+            }
+        self.request(
+            "DELETE",
+            f"/admin/realms/{realm}/users/{user_id}/role-mappings/realm",
+            data=[
+                {"id": role.get("id"), "name": role.get("name")} for role in removable
+            ],
+        )
+        return {
+            "changed": True,
+            "user": user_id,
+            "roles": [str(role.get("name")) for role in resolved],
         }
