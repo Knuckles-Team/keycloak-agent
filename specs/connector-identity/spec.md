@@ -27,18 +27,42 @@ The engine and arbora list a connector's tools and ingest under its fleet name. 
 1. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R001` (fleet name) is exercised, **Then** every connector name in the package is `keycloak-mcp`.
 2. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R002` (realm catalog requires a verified identity) is exercised, **Then** `tests/test_identity_realm_scoping.py` covers real SDK actor scoping, a missing resolver, missing identity and malformed entries. Test: `tests/test_identity_realm_scoping.py::test_real_authenticated_identity_scopes_the_catalog`.
 3. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R003` (client catalog auto-load is identity scoped) is exercised, **Then** `tests/test_identity_client_scoping.py` covers actor grants, realm refusal, missing identity and malformed entries. Test: `tests/test_identity_client_scoping.py::test_client_catalog_returns_only_granted_ids`.
+4. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R006` (the identity-provider realm is fixed to the application realm) is exercised, **Then** `tests/test_user_lifecycle_realm_guard.py::test_master_realm_is_refused_before_any_request` passes.
+5. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007` (find a person's account by exact email) is exercised, **Then** `tests/test_find_user_by_email.py::test_exact_email_returns_one_user_and_a_prefix_returns_none` passes.
+6. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008` (ensure a person's account exists, idempotently) is exercised, **Then** `tests/test_ensure_user.py::test_ensure_twice_creates_one_user_and_reports_created_once` passes.
+7. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009` (update a user and disable or enable it) is exercised, **Then** `tests/test_update_user.py::test_disable_twice_reports_changed_once_and_keeps_attributes` passes.
+8. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010` (add a user to a group, remove it, list a group's members) is exercised, **Then** `tests/test_group_membership.py::test_add_and_remove_are_idempotent_and_unknown_group_is_refused` passes.
+9. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011` (add and remove realm role mappings of a user) is exercised, **Then** `tests/test_user_role_mappings.py::test_privileged_role_is_refused_without_its_own_approval` passes.
+10. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012` (send a person a first-login or password-reset link) is exercised, **Then** `tests/test_send_actions_email.py::test_no_link_is_returned_and_missing_mail_transport_is_refused` passes.
+11. **Given** the connector is configured, **When** the behaviour of row `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013` (list a user's federated identities and end its sessions) is exercised, **Then** `tests/test_federated_identity_and_logout.py::test_logout_with_no_session_is_a_noop_and_links_carry_no_token` passes.
 
 ### Edge Cases
 
 - If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R001` is not met, its proving test fails: fleet name.
 - If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R002` is not met, its proving test fails: realm catalog requires a verified identity.
 - If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R003` is not met, its proving test fails: client catalog auto-load is identity scoped.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R006` is not met, its proving test fails: the identity-provider realm is fixed to the application realm.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007` is not met, its proving test fails: find a person's account by exact email.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008` is not met, its proving test fails: ensure a person's account exists, idempotently.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009` is not met, its proving test fails: update a user and disable or enable it.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010` is not met, its proving test fails: add a user to a group, remove it, list a group's members.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011` is not met, its proving test fails: add and remove realm role mappings of a user.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012` is not met, its proving test fails: send a person a first-login or password-reset link.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013` is not met, its proving test fails: list a user's federated identities and end its sessions.
 
 ## Requirements
 
 - **FR-001**: Fleet name. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R001`.
 - **FR-002**: Realm catalog requires a verified identity. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R002`.
 - **FR-003**: Client catalog auto-load is identity scoped. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R003`.
+- **FR-004**: The identity-provider realm is fixed to the application realm. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R006`.
+- **FR-005**: Find a person's account by exact email. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007`.
+- **FR-006**: Ensure a person's account exists, idempotently. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008`.
+- **FR-007**: Update a user and disable or enable it. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009`.
+- **FR-008**: Add a user to a group, remove it, list a group's members. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010`.
+- **FR-009**: Add and remove realm role mappings of a user. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R011`.
+- **FR-010**: Send a person a first-login or password-reset link. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012`.
+- **FR-011**: List a user's federated identities and end its sessions. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013`.
 
 ## Success Criteria
 
