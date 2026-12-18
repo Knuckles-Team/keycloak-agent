@@ -62,13 +62,13 @@ forwarding remain separate work.
 
 ### Person lifecycle tools (CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R006)
 
-- Owner. This repository, rows R006 to R013: the typed user, group, role-mapping and actions-email tools over the admin REST API of the application realm.
-- Cohesion. One realm guard (R006) fronts every tool; each tool maps to one admin call and an idempotent read-back.
-- Dependency direction. The tools call `Api` methods in `api_client_users.py`; the guard sits in `mcp/_guard.py`; nothing imports upward.
-- Interface depth. A caller names a person by email and a group or role by name; ids stay inside the connector.
-- Special cases. The administrator-role set is a setting, not code. The realm has no mail transport: a typed refusal, never a silent skip.
-- State. None. Every repeat is a no-op that reports `changed: false` or `created: false`.
-- Environment. `KEYCLOAK_REALM`, `KEYCLOAK_PRIVILEGED_ROLES`, the actions-email lifespan cap.
+- Owner: This repository, rows R006 to R013: the typed user, group, role-mapping and actions-email tools over the admin REST API of the application realm.
+- Cohesion: One realm guard (R006) fronts every tool; each tool maps to one admin call and an idempotent read-back.
+- Dependency direction: The tools call `Api` methods in `api_client_users.py`; the guard sits in `mcp/_guard.py`; nothing imports upward.
+- Interface depth: A caller names a person by email and a group or role by name; ids stay inside the connector.
+- Special cases: The administrator-role set is a setting, not code. The realm has no mail transport: a typed refusal, never a silent skip.
+- State: None. Every repeat is a no-op that reports `changed: false` or `created: false`.
+- Environment: `KEYCLOAK_REALM`, `KEYCLOAK_PRIVILEGED_ROLES`, the actions-email lifespan cap.
 
 ## Phase 2: Task approach
 

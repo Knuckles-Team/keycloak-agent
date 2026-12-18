@@ -34,7 +34,7 @@ Governing spec: [spec.md](spec.md).
 
 ## Person lifecycle rows
 
-- `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R006`: `tests/test_user_lifecycle_realm_guard.py::test_master_realm_is_refused_before_any_request` (planned) — The identity-provider realm is fixed to the application realm.
+- `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R006`: `tests/test_user_lifecycle_realm_guard.py::test_master_realm_is_refused_before_any_request` — The identity-provider realm is fixed to the application realm.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007`: `tests/test_find_user_by_email.py::test_exact_email_returns_one_user_and_a_prefix_returns_none` (planned) — Find a person's account by exact email.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008`: `tests/test_ensure_user.py::test_ensure_twice_creates_one_user_and_reports_created_once` (planned) — Ensure a person's account exists, idempotently.
 - `CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009`: `tests/test_update_user.py::test_disable_twice_reports_changed_once_and_keeps_attributes` (planned) — Update a user and disable or enable it.
