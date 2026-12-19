@@ -70,4 +70,8 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 
 ## Cross-repo seams
 
-none. The cited owner rows are library capabilities the connector calls in process; spec.md names them.
+| Seam | Contract document | Counterpart |
+|---|---|---|
+| `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R004` reads the served surface through the package aggregator | contracts/surface-aggregator-read.md | the in-process reader of the served surface |
+| `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R005` emits the workload-identity-link key from the identity-provider record | contracts/workload-identity-link.md | scion-sdk SCION-SOURCE-INGEST-R926.18 |
+| `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006` emits the identity-alias peer key from the user record | contracts/identity-alias-links.md | scion-sdk SCION-SOURCE-INGEST-R926.13 |
