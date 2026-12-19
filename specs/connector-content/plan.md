@@ -66,6 +66,7 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 2. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R003`: the ontology loader reads `keycloak_agent/ontology/` at server start; the engine imports the served pack and finds no redeclared core term.
 3. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1`: the `keycloak-mcp` console script (pyproject.toml) loads the entry point -> the SDK registers the client operation tools of keycloak_agent/api/api_client_clients.py::Api -> keycloak_agent/api/_secrets.py -> the shared SDK redaction capability.
 4. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2`: the same entry point registers the operation tool `keycloak_reset_password` from keycloak_agent/api/api_client_users.py::Api.reset_password -> the confirmation refusal or the admin PUT.
+5. `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.3`: the same entry point registers the connector tools of keycloak_agent/mcp/mcp_idps.py and keycloak_agent/mcp/mcp_authentication.py -> each config-bearing read projects the upstream reply into a named allowlist model of keycloak_agent/models.py -> the closed served output schema.
 
 ## Cross-repo seams
 
