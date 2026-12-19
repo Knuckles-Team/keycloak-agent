@@ -8,6 +8,7 @@ from pydantic import Field
 
 from keycloak_agent.auth import get_client
 from keycloak_agent.mcp._guard import CONFIRMATION_REQUIRED, drop_none
+from keycloak_agent.models import IdentityProviderInstance
 
 
 def register_idps_tools(mcp: FastMCP):
@@ -60,13 +61,18 @@ def register_idps_tools(mcp: FastMCP):
         realm: str = Field(default="master", description="Realm name."),
         client=Depends(get_client),
         ctx: Context | None = Field(default=None, description="MCP context"),
-    ) -> Any:
+    ) -> IdentityProviderInstance:
         """Get the identity provider
 
         Calls GET /admin/realms/{realm}/identity-provider/instances/{alias}.
+
+        The reply is projected into the allowlist model, so the served output
+        schema is closed and no unlisted config key reaches the caller.
         """
-        return client.get_identity_provider_instances_by_alias(
-            **drop_none(alias=alias, realm=realm)
+        return IdentityProviderInstance.model_validate(
+            client.get_identity_provider_instances_by_alias(
+                **drop_none(alias=alias, realm=realm)
+            )
         )
 
     @mcp.tool(tags={"idps"}, annotations={"readOnlyHint": True, "idempotentHint": True})
@@ -87,20 +93,26 @@ def register_idps_tools(mcp: FastMCP):
         type: str | None = Field(default=None, description="Query filter: type."),
         client=Depends(get_client),
         ctx: Context | None = Field(default=None, description="MCP context"),
-    ) -> Any:
+    ) -> list[IdentityProviderInstance]:
         """List identity providers
 
         Calls GET /admin/realms/{realm}/identity-provider/instances.
+
+        Each record is projected into the allowlist model, so the served
+        output schema is closed and no unlisted config key reaches the caller.
         """
-        return client.list_identity_provider_instances(
-            **drop_none(
-                realm=realm,
-                briefRepresentation=briefRepresentation,
-                capability=capability,
-                first=first,
-                max=max,
-                realmOnly=realmOnly,
-                search=search,
-                type=type,
+        return [
+            IdentityProviderInstance.model_validate(record)
+            for record in client.list_identity_provider_instances(
+                **drop_none(
+                    realm=realm,
+                    briefRepresentation=briefRepresentation,
+                    capability=capability,
+                    first=first,
+                    max=max,
+                    realmOnly=realmOnly,
+                    search=search,
+                    type=type,
+                )
             )
-        )
+        ]

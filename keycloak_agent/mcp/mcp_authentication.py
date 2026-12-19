@@ -8,6 +8,7 @@ from pydantic import Field
 
 from keycloak_agent.auth import get_client
 from keycloak_agent.mcp._guard import CONFIRMATION_REQUIRED, drop_none
+from keycloak_agent.models import AuthenticatorProvider
 
 
 def register_authentication_tools(mcp: FastMCP):
@@ -78,14 +79,20 @@ def register_authentication_tools(mcp: FastMCP):
         realm: str = Field(default="master", description="Realm name."),
         client=Depends(get_client),
         ctx: Context | None = Field(default=None, description="MCP context"),
-    ) -> Any:
+    ) -> list[AuthenticatorProvider]:
         """Get authenticator providers Returns a stream of authenticator providers.
 
         Calls GET /admin/realms/{realm}/authentication/authenticator-providers.
+
+        Each provider is projected into the allowlist model, so the served
+        output schema is closed and no unlisted field reaches the caller.
         """
-        return client.list_authentication_authenticator_providers(
-            **drop_none(realm=realm)
-        )
+        return [
+            AuthenticatorProvider.model_validate(record)
+            for record in client.list_authentication_authenticator_providers(
+                **drop_none(realm=realm)
+            )
+        ]
 
     @mcp.tool(
         tags={"authentication"},
