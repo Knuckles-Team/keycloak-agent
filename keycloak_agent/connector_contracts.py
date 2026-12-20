@@ -612,6 +612,371 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
         ),
     ),
+    ToolUseContract(
+        "find-a-person-by-email",
+        description="Look up whether a person already has an account, by exact email",
+        steps=(
+            ToolStep(
+                "keycloak_find_user_by_email",
+                params=("email",),
+                result=("found", "user"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal(
+                        "INVALID_EMAIL", "the email argument is not an email address"
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "MULTIPLE_USERS_SHARE_EMAIL",
+                        "more than one account holds the email; none is returned",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        "ensure-a-person-account",
+        description="Create a person's account when absent, and never a second one",
+        steps=(
+            ToolStep(
+                "keycloak_ensure_user",
+                params=(
+                    "email",
+                    "first_name",
+                    "last_name",
+                    "username",
+                    "email_verified",
+                    "enabled",
+                    "required_actions",
+                    "confirm",
+                ),
+                result=("created", "user"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal(
+                        "INVALID_EMAIL", "the email argument is not an email address"
+                    ),
+                    Refusal(
+                        "USERNAME_TAKEN",
+                        "the username is taken by an account with a different email",
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        "update-or-disable-a-person",
+        description="Change a person's details or disable and re-enable the account",
+        steps=(
+            ToolStep(
+                "keycloak_update_user",
+                params=(
+                    "user_id",
+                    "first_name",
+                    "last_name",
+                    "email",
+                    "attributes",
+                    "required_actions",
+                    "confirm",
+                ),
+                result=("changed", "user"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "INVALID_ARGUMENT",
+                        "an argument does not hold the shape it names",
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_set_user_enabled",
+                params=("user_id", "enabled", "confirm"),
+                result=("changed", "user"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        "manage-group-membership",
+        description="Give or withdraw the access a group grants, by group name or path",
+        steps=(
+            ToolStep(
+                "keycloak_resolve_group",
+                params=("group",),
+                result=("group",),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("GROUP_NOT_FOUND", "the named group does not exist"),
+                    Refusal(
+                        "GROUP_AMBIGUOUS",
+                        "several groups carry the name; the full path names one",
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_add_user_to_group",
+                params=("user_id", "group", "confirm"),
+                result=("changed", "user", "group"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("GROUP_NOT_FOUND", "the named group does not exist"),
+                    Refusal(
+                        "GROUP_AMBIGUOUS",
+                        "several groups carry the name; the full path names one",
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_remove_user_from_group",
+                params=("user_id", "group", "confirm"),
+                result=("changed", "user", "group"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("GROUP_NOT_FOUND", "the named group does not exist"),
+                    Refusal(
+                        "GROUP_AMBIGUOUS",
+                        "several groups carry the name; the full path names one",
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_list_group_members",
+                params=("group",),
+                result=("group", "members"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("GROUP_NOT_FOUND", "the named group does not exist"),
+                    Refusal(
+                        "GROUP_AMBIGUOUS",
+                        "several groups carry the name; the full path names one",
+                    ),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        "manage-user-realm-roles",
+        description="Give or withdraw the realm roles a user holds, by role name",
+        steps=(
+            ToolStep(
+                "keycloak_list_user_realm_roles",
+                params=("user_id",),
+                result=("user", "direct", "effective"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_add_realm_roles_to_user",
+                params=("user_id", "roles", "confirm", "privileged_confirm"),
+                result=("changed", "user", "roles"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("ROLE_NOT_FOUND", "the named realm role does not exist"),
+                    Refusal(
+                        "PRIVILEGED_ROLE_NOT_APPROVED",
+                        "the call would map an administrator role without its approval",
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_remove_realm_roles_from_user",
+                params=("user_id", "roles", "confirm"),
+                result=("changed", "user", "roles"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("ROLE_NOT_FOUND", "the named realm role does not exist"),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        "email-a-login-link",
+        description="Ask the realm to email a first-login or password-reset link",
+        steps=(
+            ToolStep(
+                "keycloak_send_actions_email",
+                params=(
+                    "user_id",
+                    "actions",
+                    "lifespan",
+                    "client_id",
+                    "redirect_uri",
+                    "confirm",
+                ),
+                result=("sent", "actions", "expiry"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal(
+                        "MAIL_TRANSPORT_UNCONFIGURED",
+                        "the realm has no mail transport; no email was sent",
+                    ),
+                    Refusal(
+                        "ACTION_NOT_ALLOWED",
+                        "the call names an action outside the allowed set",
+                    ),
+                    Refusal(
+                        "REDIRECT_NOT_REGISTERED",
+                        "the redirect is not a registered redirect of the client",
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal("USER_HAS_NO_EMAIL", "the account holds no email address"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        "review-links-and-end-sessions",
+        description="Check how a person signs in, or end every session at offboarding",
+        steps=(
+            ToolStep(
+                "keycloak_list_federated_identities",
+                params=("user_id",),
+                result=("user", "identities"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "keycloak_logout_user",
+                params=("user_id", "confirm"),
+                result=("ended", "user"),
+                refusals=(
+                    Refusal(
+                        "access_denied", "the credential lacks access to the system"
+                    ),
+                    Refusal("USER_NOT_FOUND", "the named user does not exist"),
+                    Refusal(
+                        "REALM_NOT_ALLOWED",
+                        "the call does not act in the entitled application realm",
+                    ),
+                    Refusal(
+                        "WRITE_NOT_APPROVED",
+                        "the call omits the approval of the write",
+                    ),
+                ),
+            ),
+        ),
+    ),
 )
 
 LINKS: tuple[SurfaceLink, ...] = (
@@ -794,6 +1159,57 @@ LINKS: tuple[SurfaceLink, ...] = (
         prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
         skills=("keycloak-agent-operations",),
     ),
+    SurfaceLink(
+        "find-a-person-by-email",
+        tools=("keycloak_find_user_by_email",),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
+    SurfaceLink(
+        "ensure-a-person-account",
+        tools=("keycloak_ensure_user",),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
+    SurfaceLink(
+        "update-or-disable-a-person",
+        tools=("keycloak_update_user", "keycloak_set_user_enabled"),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
+    SurfaceLink(
+        "manage-group-membership",
+        tools=(
+            "keycloak_resolve_group",
+            "keycloak_add_user_to_group",
+            "keycloak_remove_user_from_group",
+            "keycloak_list_group_members",
+        ),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
+    SurfaceLink(
+        "manage-user-realm-roles",
+        tools=(
+            "keycloak_list_user_realm_roles",
+            "keycloak_add_realm_roles_to_user",
+            "keycloak_remove_realm_roles_from_user",
+        ),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
+    SurfaceLink(
+        "email-a-login-link",
+        tools=("keycloak_send_actions_email",),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
+    SurfaceLink(
+        "review-links-and-end-sessions",
+        tools=("keycloak_list_federated_identities", "keycloak_logout_user"),
+        prompts=("keycloak-mcp-operator", "keycloak-mcp-identity-administrator"),
+        skills=("keycloak-agent-operations",),
+    ),
 )
 
 LOCATIONS: tuple[DataLocation, ...] = (
@@ -855,6 +1271,13 @@ ROLES: tuple[BusinessRole, ...] = (
             "manage-organizations",
             "release-locked-out-users",
             "ingest-identity-inventory",
+            "find-a-person-by-email",
+            "ensure-a-person-account",
+            "update-or-disable-a-person",
+            "manage-group-membership",
+            "manage-user-realm-roles",
+            "email-a-login-link",
+            "review-links-and-end-sessions",
         ),
     ),
     BusinessRole(

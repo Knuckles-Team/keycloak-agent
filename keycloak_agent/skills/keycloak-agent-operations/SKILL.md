@@ -17,6 +17,7 @@ Every tool takes a realm (default master). Group, role, organization and flow to
 
 - Name the realm in every request and report.
 - Deletes take confirm=true; pass it only after the person agrees.
+- Person-lifecycle write tools are gated: they carry the destructive effect, which is the owner-approval gate until the SDK's `approval_required` lands. The `confirm` (and `privileged_confirm` for realm-role mappings) arguments are the second layer; the approval comes from arbora's plan and the owner, never from this flag.
 - Verify sign-in through the browser path after changing flows or providers.
 
 ## Task workflows
@@ -128,3 +129,52 @@ Mirror realms, users, clients and groups into the knowledge graph. Contract step
 2. `keycloak_ingest_users`(realm; optional search)
 3. `keycloak_ingest_clients`(realm)
 4. `keycloak_ingest_groups`(realm)
+
+### find-a-person-by-email
+
+Look up whether a person already has an account, by exact email. Contract steps, in order:
+
+1. `keycloak_find_user_by_email`(email)
+
+### ensure-a-person-account
+
+Create a person's account when absent, and never a second one. Contract steps, in order:
+
+1. `keycloak_ensure_user`(email; optional first_name, last_name, username, email_verified, enabled, required_actions, confirm) (needs approval: pass confirm=true only after the person agrees)
+
+### update-or-disable-a-person
+
+Change a person's details or disable and re-enable the account. Contract steps, in order:
+
+1. `keycloak_update_user`(user_id; optional first_name, last_name, email, attributes, required_actions, confirm) (needs approval: pass confirm=true only after the person agrees)
+2. `keycloak_set_user_enabled`(user_id, enabled; optional confirm) (needs approval: pass confirm=true only after the person agrees)
+
+### manage-group-membership
+
+Give or withdraw the access a group grants, by group name or path. Contract steps, in order:
+
+1. `keycloak_resolve_group`(group)
+2. `keycloak_add_user_to_group`(user_id, group; optional confirm) (needs approval: pass confirm=true only after the person agrees)
+3. `keycloak_remove_user_from_group`(user_id, group; optional confirm) (needs approval: pass confirm=true only after the person agrees)
+4. `keycloak_list_group_members`(group)
+
+### manage-user-realm-roles
+
+Give or withdraw the realm roles a user holds, by role name. Contract steps, in order:
+
+1. `keycloak_list_user_realm_roles`(user_id)
+2. `keycloak_add_realm_roles_to_user`(user_id, roles; optional confirm, privileged_confirm) (needs approval: pass confirm=true only after the person agrees; an administrator role named by KEYCLOAK_PRIVILEGED_ROLES also needs privileged_confirm=true)
+3. `keycloak_remove_realm_roles_from_user`(user_id, roles; optional confirm) (needs approval: pass confirm=true only after the person agrees)
+
+### email-a-login-link
+
+Ask the realm to email a first-login or password-reset link. Contract steps, in order:
+
+1. `keycloak_send_actions_email`(user_id, actions; optional lifespan, client_id, redirect_uri, confirm) (needs approval: pass confirm=true only after the person agrees)
+
+### review-links-and-end-sessions
+
+Check how a person signs in, or end every session at offboarding. Contract steps, in order:
+
+1. `keycloak_list_federated_identities`(user_id)
+2. `keycloak_logout_user`(user_id; optional confirm) (needs approval: pass confirm=true only after the person agrees)
