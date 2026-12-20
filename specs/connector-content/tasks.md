@@ -13,3 +13,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T007 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R005 Anchor the workload-identity link on the client and identity-provider records.
 - [ ] T008 [US1] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006 Declare the user record a peer of the identity-alias link.
 - [x] T009 [US5] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.3 Return named allowlist models from the config-bearing IdP and authenticator-provider reads so no clientSecret or unlisted config key is served.
+- [ ] T010 [US3] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.4 Declare every write tool destructive through the one verb-keyed mechanism and enumerate the whole served surface against the explicit effect table.
+- [ ] T011 [US3] CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.5 Give the client-secret endpoint read its explicit marker-only treatment and name it in the effect table.

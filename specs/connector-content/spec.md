@@ -64,6 +64,8 @@ The fleet operator and the engine rely on the connector never serving identity-p
 - If `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1` is not met, its proving test fails: secret-bearing outputs are redacted by default.
 - If `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2` is not met, its proving test fails: password reset refuses without confirmation.
 - If `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.3` is not met, its proving test fails: the config-bearing reads serve a closed named model and no unlisted field reaches a caller.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.4` is not met, its proving test fails: a write tool is served without its declared destructive effect, or the served surface and the effect table diverge.
+- If `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.5` is not met, its proving test fails: the client-secret endpoint read is not an explicit marker-only read.
 
 ## Requirements
 
@@ -72,6 +74,8 @@ The fleet operator and the engine rely on the connector never serving identity-p
 - **FR-003**: Secret-bearing tool outputs are redacted by default. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1`.
 - **FR-004**: Password reset requires explicit confirmation. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2`.
 - **FR-005**: IdP and authenticator-provider reads return named allowlist models. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.3`.
+- **FR-006**: Every write tool is served destructive and explicitly declared through one verb-keyed mechanism, and the served surface matches the explicit effect table. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.4`.
+- **FR-007**: The client-secret endpoint read is an explicit marker-only read. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.5`.
 
 ## Success Criteria
 
@@ -80,6 +84,8 @@ The fleet operator and the engine rely on the connector never serving identity-p
 - **SC-003**: The client-secret value never appears in a tool result, error or log; every secret-bearing field holds the shared SDK redaction marker. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1`.
 - **SC-004**: `keycloak_reset_password` without `confirm=true` returns `confirmation_required` and makes no admin call. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2`.
 - **SC-005**: The IdP clientSecret and every unlisted config key appear in no served read result; each config-bearing read serves a closed output schema of its named allowlist model. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.3`.
+- **SC-006**: Every served write tool carries `destructive_hint: True` and an explicit `@destructive_operation` declaration; every served read tool carries `read_only_hint: True`; the effect table and the served surface match in both directions. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.4`.
+- **SC-007**: `keycloak_get_client_secret` is served read-only and its result carries the shared SDK redaction marker in the secret-named field, never a run-time-minted credential-shaped value. Rows: `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.5`.
 
 ## Assumptions
 
@@ -95,6 +101,8 @@ The fleet operator and the engine rely on the connector never serving identity-p
 | FR-003 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.1` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.2` | plan.md Production caller chain | T-005 | tests/test_secret_bearing_redaction.py::test_reset_password_without_confirmation_refuses |
 | FR-005 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.3` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.4` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
+| FR-007 | `CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.5` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
 
 ## Cross-connector use cases
 
