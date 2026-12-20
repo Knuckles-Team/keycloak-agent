@@ -1,0 +1,32 @@
+/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-keycloak/keycloak-agent/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-keycloak/keycloak-agent/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-keycloak/keycloak-agent/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 54%]
+.............................................................            [100%]
+=============================== warnings summary ===============================
+tests/test_default_content_surfaces.py::test_default_content_surfaces_list_skills_ontology_prompts
+tests/test_idp_read_allowlist_models.py::test_the_served_read_tools_carry_a_closed_output_schema
+tests/test_link_emission.py::test_the_served_resources_declaration_carries_the_edges_end_to_end
+tests/test_person_lifecycle_destructive_declarations.py::test_every_served_person_lifecycle_tool_carries_its_declared_effect
+::connector_conformance::startup
+::connector_conformance::prompts_served
+::connector_conformance::content_surfaces
+::connector_conformance::connector_sources
+::connector_conformance::surface_complete
+  /var/tmp/r14-disk/oc/rca4/precheck/oc-uc-keycloak/keycloak-agent/.venv/lib/python3.14/site-packages/scion_sdk/mcp/content.py:140: FastMCPDeprecationWarning: `SkillsDirectoryProvider` is deprecated and will be removed in FastMCP 4.3. Replace it with `from fastmcp.skills.provider import SkillsDirectoryProvider` and `SkillsDirectoryProvider(['/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-keycloak/keycloak-agent/keycloak_agent/skills'])`. The replacement serves skills through the MCP skills extension as well as `skill://` resources, and it stops the server at startup if a folder is not a valid Agent Skill (https://agentskills.io/specification). Every skill folder found already passes.
+    mcp.add_provider(SkillsDirectoryProvider(skills_root))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+133 passed, 9 warnings in 11.95s
