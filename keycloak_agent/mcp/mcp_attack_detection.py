@@ -5,6 +5,7 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
+from scion_sdk.mcp.destructive import destructive_operation
 
 from keycloak_agent.auth import get_client
 from keycloak_agent.mcp._guard import CONFIRMATION_REQUIRED, drop_none
@@ -17,6 +18,7 @@ def register_attack_detection_tools(mcp: FastMCP):
         tags={"attack_detection"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def keycloak_agent_attack_detection_delete_attack_detection_brute_force_users(
         realm: str = Field(default="master", description="Realm name."),
         confirm: bool = Field(

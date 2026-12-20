@@ -108,3 +108,10 @@ class Api(ApiClientBase):
     def delete_client(self, realm: str, client_uuid: str) -> dict:
         """Delete a client."""
         return self.request("DELETE", f"/admin/realms/{realm}/clients/{client_uuid}")
+
+
+# Row CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R002.4: this method sends no verb
+# literal of its own — it resolves the clientId to a UUID and delegates to
+# regenerate_client_secret, which POSTs — so it declares its own write verb
+# for the served effect and for the declaration mechanism.
+Api.regenerate_client_secret_by_client_id.__http_method__ = "POST"

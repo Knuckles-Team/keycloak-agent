@@ -5,6 +5,7 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
+from scion_sdk.mcp.destructive import destructive_operation
 
 from keycloak_agent.auth import get_client
 from keycloak_agent.mcp._guard import CONFIRMATION_REQUIRED, drop_none
@@ -15,8 +16,9 @@ def register_components_tools(mcp: FastMCP):
 
     @mcp.tool(
         tags={"components"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def keycloak_agent_components_create_components(
         representation: dict[str, Any] = Field(
             description="The JSON representation to send as the request body."
@@ -37,6 +39,7 @@ def register_components_tools(mcp: FastMCP):
         tags={"components"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def keycloak_agent_components_delete_components_by_id(
         id: str = Field(description="The id in the path."),
         realm: str = Field(default="master", description="Realm name."),

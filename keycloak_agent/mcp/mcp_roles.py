@@ -5,6 +5,7 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
+from scion_sdk.mcp.destructive import destructive_operation
 
 from keycloak_agent.auth import get_client
 from keycloak_agent.mcp._guard import CONFIRMATION_REQUIRED, drop_none
@@ -14,8 +15,9 @@ def register_roles_tools(mcp: FastMCP):
     """Register Keycloak roles tools."""
 
     @mcp.tool(
-        tags={"roles"}, annotations={"readOnlyHint": False, "destructiveHint": False}
+        tags={"roles"}, annotations={"readOnlyHint": False, "destructiveHint": True}
     )
+    @destructive_operation
     async def keycloak_agent_roles_create_roles(
         representation: dict[str, Any] = Field(
             description="The JSON representation to send as the request body."
@@ -35,6 +37,7 @@ def register_roles_tools(mcp: FastMCP):
     @mcp.tool(
         tags={"roles"}, annotations={"readOnlyHint": False, "destructiveHint": True}
     )
+    @destructive_operation
     async def keycloak_agent_roles_delete_roles_by_role_name(
         role_name: str = Field(description="The role name in the path."),
         realm: str = Field(default="master", description="Realm name."),

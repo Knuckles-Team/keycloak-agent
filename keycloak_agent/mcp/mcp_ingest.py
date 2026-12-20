@@ -11,6 +11,7 @@ from __future__ import annotations
 from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
+from scion_sdk.mcp.destructive import destructive_operation
 
 from keycloak_agent.auth import get_client
 from keycloak_agent.kg_ingest import (
@@ -40,7 +41,11 @@ def _as_list(resp) -> list:
 def register_ingest_tools(mcp: FastMCP):
     """Register Keycloak native KG-ingestion tools."""
 
-    @mcp.tool(tags={"kg", "realms"})
+    @mcp.tool(
+        tags={"kg", "realms"},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
+    )
+    @destructive_operation
     async def keycloak_ingest_realms(
         client=Depends(get_client),
         ctx: Context | None = Field(default=None, description="MCP context"),
@@ -52,7 +57,11 @@ def register_ingest_tools(mcp: FastMCP):
         result = await ingest_realms(realms)
         return {"listed": len(realms), "ingested": result}
 
-    @mcp.tool(tags={"kg", "users"})
+    @mcp.tool(
+        tags={"kg", "users"},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
+    )
+    @destructive_operation
     async def keycloak_ingest_users(
         realm: str = Field(description="Realm to ingest from."),
         search: str | None = Field(
@@ -68,7 +77,11 @@ def register_ingest_tools(mcp: FastMCP):
         result = await ingest_users(users, realm=realm)
         return {"listed": len(users), "ingested": result}
 
-    @mcp.tool(tags={"kg", "clients"})
+    @mcp.tool(
+        tags={"kg", "clients"},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
+    )
+    @destructive_operation
     async def keycloak_ingest_clients(
         realm: str = Field(description="Realm to ingest from."),
         client=Depends(get_client),
@@ -81,7 +94,11 @@ def register_ingest_tools(mcp: FastMCP):
         result = await ingest_clients(clients, realm=realm)
         return {"listed": len(clients), "ingested": result}
 
-    @mcp.tool(tags={"kg", "groups"})
+    @mcp.tool(
+        tags={"kg", "groups"},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
+    )
+    @destructive_operation
     async def keycloak_ingest_groups(
         realm: str = Field(description="Realm to ingest from."),
         client=Depends(get_client),
