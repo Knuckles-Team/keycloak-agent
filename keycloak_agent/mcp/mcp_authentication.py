@@ -5,6 +5,7 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
+from scion_sdk.mcp.destructive import destructive_operation
 
 from keycloak_agent.auth import get_client
 from keycloak_agent.mcp._guard import CONFIRMATION_REQUIRED, drop_none
@@ -16,8 +17,9 @@ def register_authentication_tools(mcp: FastMCP):
 
     @mcp.tool(
         tags={"authentication"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def keycloak_agent_authentication_create_authentication_flows(
         representation: dict[str, Any] = Field(
             description="The JSON representation to send as the request body."
@@ -38,6 +40,7 @@ def register_authentication_tools(mcp: FastMCP):
         tags={"authentication"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def keycloak_agent_authentication_delete_authentication_flows_by_id(
         id: str = Field(description="The id in the path."),
         realm: str = Field(default="master", description="Realm name."),

@@ -5,6 +5,7 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from fastmcp.dependencies import Depends
 from pydantic import Field
+from scion_sdk.mcp.destructive import destructive_operation
 
 from keycloak_agent.auth import get_client
 from keycloak_agent.mcp._guard import CONFIRMATION_REQUIRED, drop_none
@@ -15,8 +16,9 @@ def register_organizations_tools(mcp: FastMCP):
 
     @mcp.tool(
         tags={"organizations"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def keycloak_agent_organizations_create_organizations(
         representation: dict[str, Any] = Field(
             description="The JSON representation to send as the request body."
@@ -37,6 +39,7 @@ def register_organizations_tools(mcp: FastMCP):
         tags={"organizations"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def keycloak_agent_organizations_delete_organizations_by_org_id(
         org_id: str = Field(description="The org id in the path."),
         realm: str = Field(default="master", description="Realm name."),
